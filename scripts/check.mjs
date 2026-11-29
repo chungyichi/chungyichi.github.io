@@ -8,6 +8,9 @@ import { buildModel, externalHosts, selectPublished, shownInFuture, todayIn } fr
 import { resolveAuthors, isAdultText as adultText, gridOf, TOYS_SECTION } from "../src/toys.mjs";
 import { validateGear } from "../src/gear.mjs";
 import { validateAchievements, lockedTitleProblems } from "../src/achievements.mjs";
+import { loadSurveyData, pictureUrl, SURVEY_MEDIA } from "./survey.mjs";
+import { ownedProblems } from "../src/survey-core.mjs";
+import { publishedFileExists } from "./files.mjs";
 
 // Known advisories we accept for a limited time, with the reason. An expired entry fails the check.
 const ACCEPTED_ADVISORIES = [
@@ -48,6 +51,11 @@ else {
     if (!existsSync(join("dist", m[1]))) fail(`${f}: data file ${m[1]} is missing`);
   }
   if (browsers === 0) fail("no grid or tag page names its data file (data-index)");
+  // the toy survey's page names its data file (data-data, hashed, written by the build)
+  for (const f of htmlFiles("dist")) {
+    const m = /id="survey"[^>]*\sdata-data="([^"]+)"/.exec(readFileSync(f, "utf8"));
+    if (m && !existsSync(join("dist", m[1]))) fail(`${f}: survey data file ${m[1]} is missing`);
+  }
   console.log(`checked ${links} internal links, ${browsers} filter pages`);
 }
 
@@ -101,6 +109,18 @@ for (const p of all.filter((p) => p.author)) {
   for (const u of resolveAuthors(p.author).unknown) fail(`${p.section}/${p.fileDate}-${p.slug}.${p.lang}: author "${u.name}" is not in site.config.mjs (sections books, grid.authors). Nearest: ${u.nearest.join(", ") || "(none)"}. A new author is a new entry there: { name: "${u.name}", aliases: [] }`);
 }
 
+// 2e. the toy survey: the 'in our toy library' marks name items that exist (data/toy-survey/owned.json); pictures named by images.json but not on disk are only counted
+{
+  const data = loadSurveyData();
+  if (data) {
+    const ids = new Set(data.items.map((it) => it.id));
+    for (const m of ownedProblems(data.owned, ids)) fail(m);
+    const named = Object.entries(data.images ?? {}).filter(([id]) => ids.has(id));
+    const here = named.filter(([, pic]) => pic?.file && publishedFileExists(pictureUrl(pic.file)));
+    console.log(`toy survey: ${data.items.length} items, ${here.length} of ${named.length} pictures in images.json are here to publish`);
+  }
+}
+
 // 3. private material must never be tracked or built
 {
   const ls = spawnSync("git", ["ls-files", "content/_private", "backup"], { encoding: "utf8" });
@@ -129,7 +149,11 @@ for (const p of all.filter((p) => p.author)) {
     if (sec.startsWith("_")) continue;
     const root = join("content", sec, "media");
     if (!existsSync(root)) continue;
-    for (const slug of readdirSync(root)) for (const f of readdirSync(join(root, slug), { withFileTypes: true })) if (!f.isFile() || !PIC.test(f.name)) stray.push(join(root, slug, f.name));
+    for (const slug of readdirSync(root, { withFileTypes: true })) {
+      // the toy survey keeps its pictures flat (content/survey/media/<id>.webp, see scripts/survey.mjs); everywhere else a media folder holds one folder per post
+      if (!slug.isDirectory()) { if (sec !== SURVEY_MEDIA || !slug.isFile() || !PIC.test(slug.name)) stray.push(join(root, slug.name)); continue; }
+      for (const f of readdirSync(join(root, slug.name), { withFileTypes: true })) if (!f.isFile() || !PIC.test(f.name)) stray.push(join(root, slug.name, f.name));
+    }
   }
   if (stray.length) fail(`media folders hold files that are not pictures (${stray.slice(0, 3).join(", ")}${stray.length > 3 ? ", ..." : ""}); the deploy would refuse the whole bundle. Delete them`);
 }

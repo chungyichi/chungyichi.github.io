@@ -72,6 +72,8 @@ const server = http.createServer((req, res) => {
       const routes = buildRoutes(buildModel(posts, site.langs, site.sections), loadPages(), { fileExists: (u) => publishedFileExists(u, { includePrivate: true }) });
       const idx = routes.find((r) => r.searchIndex?.href === url);
       if (idx) { res.writeHead(200, { "content-type": "application/json; charset=utf-8" }).end(idx.searchIndex.text); return; }
+      const sv = routes.find((r) => r.surveyData?.href === url);
+      if (sv) { res.writeHead(200, { "content-type": "application/json; charset=utf-8" }).end(sv.surveyData.text); return; }
       const route = routes.find((r) => r.path === path) ?? { ...routes.find((r) => r.kind === "notfound"), path };
       const { render } = await vite.ssrLoadModule("/src/entry-server.tsx");
       const html = (await vite.transformIndexHtml(url, document_({ route, rendered: render(route), assets: { js: "/src/entry-client.tsx", css: ["/src/styles/main.css?direct"] }, analytics: false })))

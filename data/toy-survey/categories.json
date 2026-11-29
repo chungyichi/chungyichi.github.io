@@ -1,0 +1,137 @@
+{
+ "categories": [
+  {
+   "id": "vehicle",
+   "label": "🚗 交通工具／火車／軌道",
+   "short": "車輛＆軌道"
+  },
+  {
+   "id": "playset",
+   "label": "🏰 場景組／家家酒／基地",
+   "short": "場景＆基地"
+  },
+  {
+   "id": "action",
+   "label": "⚡ 動作／戰鬥／互動機關",
+   "short": "動作＆機關"
+  },
+  {
+   "id": "construction",
+   "label": "🧱 積木／磁力片／組裝",
+   "short": "積木＆組裝"
+  },
+  {
+   "id": "preschool",
+   "label": "🧸 嬰幼兒／學齡前",
+   "short": "嬰幼兒學前"
+  },
+  {
+   "id": "stem",
+   "label": "🔬 STEAM／知育／科技",
+   "short": "知育＆科技"
+  },
+  {
+   "id": "game",
+   "label": "🎲 桌遊／益智／卡牌",
+   "short": "桌遊＆益智"
+  },
+  {
+   "id": "doll_plush",
+   "label": "🎀 娃娃／絨毛／電子寵物",
+   "short": "娃娃＆寵物"
+  },
+  {
+   "id": "creative",
+   "label": "🎨 手作／美術／創意",
+   "short": "創意＆手作"
+  },
+  {
+   "id": "kidult",
+   "label": "🏆 收藏／大童／大人系",
+   "short": "收藏＆大人系"
+  },
+  {
+   "id": "eco_inclusive",
+   "label": "🌿 永續／共遊／特色經典",
+   "short": "永續＆共遊"
+  }
+ ],
+ "toty": {
+  "vehicle": {
+   "zh": "交通工具",
+   "uni": "vehicle"
+  },
+  "playset": {
+   "zh": "場景組",
+   "uni": "playset"
+  },
+  "construction": {
+   "zh": "積木建構",
+   "uni": "construction"
+  },
+  "playset-construction": {
+   "zh": "場景與積木",
+   "uni": "playset"
+  },
+  "action-figure": {
+   "zh": "動作人偶",
+   "uni": "action"
+  },
+  "doll": {
+   "zh": "娃娃公仔",
+   "uni": "doll_plush"
+  },
+  "plush": {
+   "zh": "絨毛玩偶",
+   "uni": "doll_plush"
+  },
+  "collectible": {
+   "zh": "收藏玩具",
+   "uni": "kidult"
+  },
+  "game": {
+   "zh": "桌遊與遊戲",
+   "uni": "game"
+  },
+  "creative": {
+   "zh": "創意與手作",
+   "uni": "creative"
+  },
+  "educational-steam": {
+   "zh": "教育與 STEAM",
+   "uni": "stem"
+  },
+  "tech-innovative": {
+   "zh": "科技與創新",
+   "uni": "stem"
+  },
+  "infant-toddler": {
+   "zh": "嬰幼兒（0–3歲）",
+   "uni": "preschool"
+  },
+  "preschool": {
+   "zh": "學齡前（3–5歲）",
+   "uni": "preschool"
+  },
+  "outdoor-rideon": {
+   "zh": "戶外與騎乘",
+   "uni": "eco_inclusive"
+  },
+  "kidult": {
+   "zh": "大人系 Kidult",
+   "uni": "kidult"
+  },
+  "specialty": {
+   "zh": "精品專賣",
+   "uni": "eco_inclusive"
+  },
+  "license": {
+   "zh": "年度授權 IP",
+   "uni": "kidult"
+  },
+  "legacy": {
+   "zh": "早期經典類別",
+   "uni": "action"
+  }
+ }
+}

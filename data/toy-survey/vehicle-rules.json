@@ -1,0 +1,18 @@
+{
+ "VEH_GARAGE_RE": {
+  "source": "(\\bgarage\\b|car wash|raceway|skyway|\\btrack\\b|\\btracks\\b|trackmaster|ball track|parking|kullerbü|waytoplay|arches|gravitrax|\\broad\\b|\\broads\\b|loop mayhem|grand prix|パーキング|トミカビル|やまみち|ドライブ|トミカタワー|整備工場|レールキューブ|チェインレンサー|rail racers|downhill duo|flip formers|roller coaster)",
+  "flags": "i"
+ },
+ "VEH_TRAIN_RE": {
+  "source": "(\\btrain\\b|\\btrains\\b|railway|plarail|プラレール|ドクターイエロー|トーマス|\\bthomas\\b|新幹線|シンカリオン|リニア|トレイン|tåg|踏切|e233|トワイライトエクスプレス|brio world|rubber road & rail)",
+  "flags": "i"
+ },
+ "VEH_TRUCK_RE": {
+  "source": "(\\btruck\\b|\\btrucks\\b|patroller|bulldozer|sweeper|hauler|carrier|\\bbus\\b|\\bvan\\b|\\btractor\\b|goaldozer|snow plow|ambulance|fire plane|消防車|ポリス|タヨ|(?:タウン|ちびっこ|かぞえて)バス|lastbil|camper|glamper|vessel|werkstatt)",
+  "flags": "i"
+ },
+ "VEH_CAR_RC_RE": {
+  "source": "(\\brc\\b|r\\/c|remote control|formula 1|\\bf1\\b|ferrari|porsche|mclaren|\\bracer\\b|\\bracers\\b|race car|monster jam|hot wheels|tomica|トミカ|チョロq|リモコンカー|プログラミングカー|スーパーカブ|samba bus|vw t1|ford f-150|\\bhess\\b|\\btonka\\b|scooter|kickboard|highwayfreak|airplane|helicopter|\\bdrone\\b|ヘリコプター|ドローン|サブマリナー|tie fighter|millennium falcon|dashboard|ハンドルドライバー|アンパンマンごう|バイキンufo|サイクリング|エアゼロ|コンボイ|ピピットキー|\\bvehicle\\b|\\bvehicles\\b|\\bcar\\b|\\bcars\\b|bumper cars|speed champions|racerbil|build & drive)",
+  "flags": "i"
+ }
+}

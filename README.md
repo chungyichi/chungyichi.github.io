@@ -27,7 +27,7 @@ a plain word matches tags like titles, and typing `#bpf` plus a space turns it i
 **Thumbnail in lists**: `thumb.webp` (400x210) in the post's media folder, made with `og.jpg` by `scripts/og-image.sh <original> <dir>` (publish.sh does it for the first picture). A post without one shows no thumbnail.
 **Share**: every post has a copy-link button (and a share button where the browser offers one); both appear only when JavaScript runs. `image: file.jpg` in the front matter picks the share picture.
 
-**Share previews**: the pages people send around have their own description (and the toys list its own picture), set in `meta` of `site.config.mjs`: `home`, `toys`, `books`, `games`, `search`, `tags`, `mygames`, each `description: { zh, en }` and optionally `image: "<section>/<slug>"` (a published post with an `og.jpg`). `{n}` in a description is the number of published posts of that section in that language, filled at build time. A page with no entry keeps its old description; a missing `image` post or file falls back to `og-default.jpg` and prints one warning in the build output. `og:title` is unchanged; the twitter tags follow. Posts are not affected. Tests: `test/share.test.mjs`.
+**Share previews**: the pages people send around have their own description (and the toys list its own picture), set in `meta` of `site.config.mjs`: `home`, `toys`, `books`, `games`, `search`, `tags`, `mygames`, `toysurvey` (its `{n}` is the number of survey items), each `description: { zh, en }` and optionally `image: "<section>/<slug>"` (a published post with an `og.jpg`). `{n}` in a description is the number of published posts of that section in that language, filled at build time. A page with no entry keeps its old description; a missing `image` post or file falls back to `og-default.jpg` and prints one warning in the build output. `og:title` is unchanged; the twitter tags follow. Posts are not affected. Tests: `test/share.test.mjs`.
 
 Front matter keys: `title`, `summary` (required unless draft, at most 300 characters), `draft`, `updated` (`YYYY-MM-DD`), `date` (`YYYY-MM-DD`, see below), `tags`, `image`, `trusted`.
 **Shown date**: `date: 2026-12-14` in the front matter changes the date that is shown ("加入 ..."), sorted and grouped (lists, grids, tag page, search data, gear card). The date in the file name stays the publish date and the identity: the post goes live on the file-name date, and the address and the zh/en pairing come from the slug. So `2026-11-27-x.zh.md` with `date: 2026-12-14` is published today but shows 2026-12-14 and sorts as the newest. The value must be a real date, any date is allowed; `npm run check` prints a `warn` for each live post that shows a later date than today. The sitemap has no dates and there is no RSS feed, so nothing else announces it; `article:published_time` in the share tags uses the shown date. Tests: `test/content.test.mjs`.
@@ -48,6 +48,17 @@ A card per game: cover, name, one paragraph, platform, status, last update, and 
 - Two looks, one markup (`src/MyGames.tsx`, `src/styles/mygames.css`): modern (the default, plain cards) and retro, a tribute to the personal download sites of the late 90s (framed table, left category column, 最新更新, bevel buttons, a counter that is only a decoration, small pixel touches; all original). Every retro rule is under `.mygames-retro` on the page's container, so the header, menu, footer, theme and season are not affected; light and dark have their own `--mg-*` tokens; the ticker and the blinking NEW stop under `prefers-reduced-motion`.
 - The switch 「懷舊 / 現代」 sits beside the page title and needs JavaScript (`src/mygames-client.ts`); without it the switch is hidden and the page is modern. The choice is kept in `localStorage` key `mygames-look` (inside try/catch); a tiny inline script on this page only (`LOOK_INIT` in `src/mygames.mjs`) puts a saved retro look back before the first paint.
 - Share preview: `meta.mygames`. Tests: `test/mygames.test.mjs`.
+
+## Toy survey (玩具調查)
+
+One page, `/zh/toy-survey/`, its own menu item after 作品 (not a 收藏 tab): six toy awards 2015-2027 (US TOTY, UK DreamToys, 日本おもちゃ大賞, German ToyAward, Oppenheim, Swedish Årets Leksak), 2,222 items from the owner's own single-file app. Config: `toySurvey` in `site.config.mjs` (`slug`, `title`, `intro`, `note`); like 作品 it exists only in a language whose `title` is set (zh: the data's labels are Chinese). Share preview: `meta.toysurvey`.
+- **Data**: `data/toy-survey/` (in git, text): `items.json` (one item per line: `id` = `<award>-<year|classic>-<ascii slug>`, or a hash of name and brand when the name has no ASCII; award, year (0 = Oppenheim Blue Chip, no year), tier `winner|finalist|classic`, unified category `cat`, the award's own category `catLabel`, name, brand as written, `brandNorm` (the app's brand merge), the honour as written, note), `awards.json` (names, region, the owner's note, the official links exactly as in the app, one edition per year: TOTY's own source per year, the others the link whose label names that year, else none), `categories.json`, `synonyms.json` (the app's SYNONYM_GROUPS), `vehicle-rules.json` (the app's four VEH_* regexes). Re-made with `node scripts/survey-extract.mjs <the app's .html>`: it runs only the data part of the app's script in an empty `vm` context (no DOM, no network, refuses a slice that names `fetch`, `document`, `require`, ...), and stops unless every item matches the app's own `ALL_ITEMS` (name, brand, year, category, tier, brand merge).
+- **Not carried over** (guesses, not facts): the regex age bands, the "AI" profiles, the pairing and similar-toy suggestions, the pairing graph; also the saved list and the compare tray (localStorage).
+- **The page** (`src/Survey.tsx`, `src/SurveyCatalog.tsx`, `src/styles/survey.css`, colours `--sv-*` in `tokens.css`): the catalog (search, filters award / year / category / tier / vehicles / brand, grouped by award and year or a card wall, 48 per page), statistics (awards, items per year by award, top brands, categories, tiers, the award x year table), vehicles, three charts (category bubbles, award → category → tier flow, brand x award table) and every award's sources. All of it is rendered at build time; every bar, bubble, node and number is a link `?cat=vehicle#catalog`, so it works without JavaScript. With it, `src/survey-client.tsx` loads `/toy-survey/data.<hash>.json` (all items, written by the build) and filters in place; the address keeps the state: `?q=風火輪&award=japan&year=2025|classic&cat=&brand=LEGO&tier=winner&veh=all|train|...&view=wall&page=2`.
+- **Search**: every word must match the name, brand, category, award, year, honour or note; a word also finds its synonyms (風火輪 = Hot Wheels = ホットウィール), and a Latin word of 4+ letters one typo away. Rules: `src/survey-core.mjs` (pure; tests `test/survey.test.mjs`).
+- **Vehicles**: the app's rule, shown on the page as a rule: category 交通工具, or the NAME matches one of the four patterns; the themes are the patterns that match.
+- **In our toy library**: `data/toy-survey/owned.json`, a hand-checked list (`{ id, post: "toys/<slug>" }` for the same toy, `{ id, tag }` for a series); the mark shows only while the post is published. `npm run check` fails for an unknown id.
+- **Pictures** (optional): `data/toy-survey/images.json` `{ "<id>": { "file", "w", "h", "source" } }`; `file` is under `content/survey/media/` (git-ignored, published at `/media/survey/<file>`; a root path is used as is). A picture is used only when its file is there at build time, otherwise the card shows a tile with the name and brand (like a book without a cover); `npm run check` only counts them. `source` becomes a small 圖片來源 link.
 
 ## Equipment slots (裝備欄)
 
@@ -126,6 +137,40 @@ Trust is yours to give: the importer never writes `trusted`, and `npm run check`
   `scripts/docker.sh npm run dev` shows a corner link on every page: **圖片：網頁版 ⇄ 切到原圖**. It sets a cookie, so it applies to all pages until you switch back
   (`?img=original` / `?img=web` in the URL does the same). A picture without an original falls back to its web version. Dev only: the build and the published site always use the web versions.
   Another originals folder: `BLOG_ORIGINALS=/path scripts/docker.sh npm run dev`.
+
+## Fetching pictures (抓圖)
+
+`scripts/img.mjs` 從網路抓商品圖，存成網頁版放進 `content/<section>/media/<slug>/<name>.webp`（寬 480 px，WebP），原圖放在
+`sites/blog-originals/<section>/<slug>/`。版面跟上面一樣，所以之後照常用 `scripts/media.sh push <section> <slug>` 上傳；這個工具本身不會發佈任何東西。
+程式在 `scripts/img/`（ESM，沒有額外套件；轉檔用主機上的 Pillow，容器裡用 ImageMagick）。
+
+```
+node scripts/img.mjs fetch <商品頁或圖片網址> --section toys --slug my-toy [--name cover] [--expect "商品名"] [--force]
+node scripts/img.mjs find "商品名" --brand Mattel [--lang en,ja] [--sources brand,wiki,bgg] [--section toys --slug my-toy]
+node scripts/img.mjs fetch <商品頁網址> --id <玩具調查的 id> [--force]   # 補玩具調查的一件
+node scripts/img.mjs survey run [--only japan] [--retry-miss]            # 玩具調查整批（可中斷、可續跑）
+node scripts/img.mjs survey report                                       # 重寫 data/toy-survey/images.json、data/survey-images/log.md、todo-urls.md
+node scripts/img.mjs hosts                                               # 哪些網站被暫停、原因
+```
+
+**規則**
+
+- 不繞過任何封鎖：網站回 401/403/429、驗證碼或擋機器人的頁面，就馬上停止找那個網站，原因記在快取資料夾的 `cooldown.json`，之後 30 天都不再問它（`IMG_CACHE`，預設 `sites/blog-originals/.img-cache/`）。不換 User-Agent、不換 IP、不透過代理或縮圖服務去拿同一張圖。
+- 遵守 robots.txt，User-Agent 老實寫，同一個網站至少隔 1.1 秒，失敗最多重試兩次。抓過的頁面和圖都存在快取裡，重跑不會再問網站。
+- 錯的圖比沒有圖更糟：圖只有在頁面標題（或圖說）對得上商品名稱時才收，分數記成 `confidence`，太低就不收。一張檔案被兩件不同商品用到，兩件都不給。
+- 每張圖都記下來源頁、`credit`（品牌或主辦單位或作者）和 `licence`。品牌的商品照版權在品牌；Wikimedia Commons 只收自由授權，記作者和授權。
+- 找商品頁不依賴 Google 或任何搜尋引擎：每個網站用自己的搜尋或 API（Shopify 商店搜尋、網站的 sitemap、Wikipedia/Commons API、BGG XML API、TRA 的 WordPress API）。
+  找不到的放進 `data/survey-images/todo-urls.md`：自己找到商品頁，貼網址跑 `fetch <url> --id <id>`。
+- robots.txt 本身回 4xx（S3、CDN 沒有這個檔時常回 403）＝沒有限制（RFC 9309，2026-11-29 決定）；回 429 ＝停；回 5xx 或逾時＝這次全部不抓，下次再問。真正的頁面或圖片回 401/403/429 或驗證碼，照樣停掉那個網站。
+- 商店（零售網站）只在它的 robots.txt 允許一般程式用站內搜尋和商品頁、而且沒有點名 Claude／Anthropic／AI agent 時才用；每件商品每家店只搜一次，比對比品牌網站更嚴（標題多了版本字，例如 DX、MYLIVE、2，就不收）。目前能用的是樂天（日本）和 Lekia（瑞典）；每家店的判定寫在 `scripts/img/adapters/retail.mjs` 的 `RETAILER_CHECKS`，也列在 `data/survey-images/log.md`。
+- **Amazon**：amazon.* 的 robots.txt 點名了 Claude 的程式（ClaudeBot、Claude-User、Claude-SearchBot），所以整批和搜尋都不碰 Amazon 網頁；只有你親手給的一個商品網址（`/dp/<ASIN>`）會發一次請求，被擋就停。正式的路是 Amazon 官方的 Product Advertising API，用你自己的 Associates 金鑰：設定 `AMAZON_PAAPI_ACCESS_KEY`、`AMAZON_PAAPI_SECRET_KEY`、`AMAZON_PAAPI_PARTNER_TAG`（adapter `amazon-paapi`，沒有金鑰就跳過；目前還沒接進整批流程）。
+
+**加一個網站 (adapter)**
+
+1. 在 `scripts/img/adapters/` 寫一個小檔，匯出一個物件：`name`、`match(url)`、`images(page, ctx)`（回傳 `[{ url, w, h, kind, caption? }]`，好的放前面），
+   需要的話加 `search(query, ctx)`（用那個網站自己的搜尋，回傳 `[{ url, title }]`）、`credit(page)`、`title(page)`。介面說明在 `scripts/img/adapters/index.mjs` 開頭。
+2. 在 `index.mjs` 的 `ADAPTERS` 裡放到 `generic` 前面；只是一個品牌的 Shopify 商店或一般網站，在 `scripts/img/brands.mjs` 加一行就好。
+3. 存一頁真的頁面到 `test/fixtures/img/`（刪掉 script 和 style，開頭註明網址和日期），在 `test/img.test.mjs` 加一個測試。網站改版時，換掉 fixture、修 adapter、跑 `node --test test/img.test.mjs`。
 
 ## Import from Medium
 
@@ -287,4 +332,4 @@ so the vault's history keeps what a later snapshot no longer has.
 `/` is only a redirect: browser language `zh*` goes to `/zh/`, anything else to `/en/` (no JavaScript: `/zh/`).
 
 ## Menu (收藏 and 作品)
-The menu is 首頁, 技術, 生活, 收藏, 作品, 搜尋, 關於. `collection` in `site.config.mjs` (`{ title, sections }`) turns several grid sections into ONE menu item (收藏 = 玩具庫, 書庫, 遊戲庫): it opens the first section, stays marked on every page of the three, and each of their grid pages has tabs `玩具庫 | 書庫 | 遊戲庫` above the title (`CollectionTabs` in `src/App.tsx`). The addresses of the sections do not change. 作品 is `myGames.title` (my own games; room for other things I make later).
+The menu is 首頁, 技術, 生活, 收藏, 作品, 玩具調查, 搜尋, 關於. `collection` in `site.config.mjs` (`{ title, sections }`) turns several grid sections into ONE menu item (收藏 = 玩具庫, 書庫, 遊戲庫): it opens the first section, stays marked on every page of the three, and each of their grid pages has tabs `玩具庫 | 書庫 | 遊戲庫` above the title (`CollectionTabs` in `src/App.tsx`). The addresses of the sections do not change. 作品 is `myGames.title` (my own games; room for other things I make later).

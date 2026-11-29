@@ -12,6 +12,7 @@ import { GridBrowser, TagsBrowser } from "./Browse";
 import { GearSheet, GearTabs, GearViews, GearDialog } from "./Gear";
 import { MyGames } from "./MyGames";
 import { resolveMyGames } from "./mygames.mjs";
+import { SurveyPageView } from "./Survey";
 
 const pageHref = (lang: Lang, section: string, n: number) => (n === 1 ? `/${lang}/${section}/` : `/${lang}/${section}/page/${n}/`);
 
@@ -28,7 +29,7 @@ function Layout({ route, wide, children }: { route: Route; wide?: boolean; child
           <a className="brand" href={`/${lang}/`}>{title(lang)}</a>
           {/* One non-wrapping row that scrolls sideways when the sections do not fit; the current page is marked and /src/entry-client.tsx scrolls it into view. */}
           <nav aria-label="Main" className="main-nav">
-            {([[`/${lang}/`, s.home], ...menuSections(lang), ...(myGames(lang) ? [[myGames(lang)!.path, myGames(lang)!.title]] : []), ...(playNav(lang) ? [[PLAY_HREF, playNav(lang)!]] : []), [`/${lang}/search/`, s.search], [`/${lang}/about/`, s.about]] as [string, string][]).map(([href, label]) => (
+            {([[`/${lang}/`, s.home], ...menuSections(lang), ...(myGames(lang) ? [[myGames(lang)!.path, myGames(lang)!.title]] : []), ...(surveyNav(lang) ? [surveyNav(lang)!] : []), ...(playNav(lang) ? [[PLAY_HREF, playNav(lang)!]] : []), [`/${lang}/search/`, s.search], [`/${lang}/about/`, s.about]] as [string, string][]).map(([href, label]) => (
               <a key={href} href={href} aria-current={isCurrent(lang, href, route.path) ? "page" : undefined}>{label}</a>
             ))}
           </nav>
@@ -115,6 +116,12 @@ function CollectionTabs({ lang, current }: { lang: Lang; current: string }) {
 
 /** The "my games" page in this language (site.config.mjs myGames), or null: then no menu item. */
 const myGames = (lang: Lang) => resolveMyGames(site, lang);
+
+/** The toy survey's menu item (site.config.mjs toySurvey), only in the languages that have a title for it. */
+const surveyNav = (lang: Lang): [string, string] | null => {
+  const c = (site as { toySurvey?: { slug: string; title: Partial<Record<Lang, string>> } }).toySurvey;
+  return c?.slug && c.title[lang] ? [`/${lang}/${c.slug}/`, c.title[lang]!] : null;
+};
 
 /** The game itself is a static page outside the app; it is the home card's target only in a language without a "my games" page. */
 const ISLAND_HREF = "/island/";
@@ -439,5 +446,6 @@ export function App({ route }: { route: Route }) {
     case "search": return <Layout route={route}><Search route={route} /></Layout>;
     case "tags": return <Layout route={route}><TagsPage route={route} /></Layout>;
     case "mygames": return <Layout route={route} wide><MyGames lang={route.lang} page={route.props} /></Layout>;
+    case "survey": return <Layout route={route} wide><SurveyPageView page={route.props} /></Layout>;
   }
 }

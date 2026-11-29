@@ -21,6 +21,9 @@
   --hl-comment: #6a737d; --hl-keyword: #b3261e; --hl-string: #0b6e4f; --hl-number: #8a4b00; --hl-title: #5b3fb5;
   /* One calm colour per owner (site.config.mjs grid.owners ids, toys and books): the icon badge and the filter chip. */
   --owner-me: #3b6ea8; --owner-son: #b4651c; --owner-brother: #2f7f6a;
+  /* The toy survey (src/styles/survey.css): one colour per award and per tier, for its charts and tiles (always next to a word). */
+  --sv-toty: #3b6ea8; --sv-dreamtoys: #b4651c; --sv-japan: #b23a48; --sv-germany: #2f7f6a; --sv-oppenheim: #6c4fa3; --sv-sweden: #8a7414;
+  --sv-winner: var(--accent); --sv-finalist: #8b929c; --sv-classic: #a8801c;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -28,6 +31,8 @@
     --code-bg: #1d2026; --notice-bg: #3a3320;
     --hl-comment: #8b949e; --hl-keyword: #ff8a80; --hl-string: #7ee2b8; --hl-number: #f2b66b; --hl-title: #b9a3ff;
     --owner-me: #8db8ee; --owner-son: #ecb068; --owner-brother: #7fd0b4;
+    --sv-toty: #8db8ee; --sv-dreamtoys: #ecb068; --sv-japan: #f08a96; --sv-germany: #7fd0b4; --sv-oppenheim: #b9a3ff; --sv-sweden: #d9c95a;
+    --sv-finalist: #7d848e; --sv-classic: #e0bd5a;
   }
 }
 :root[data-theme="dark"] {
@@ -35,4 +40,6 @@
   --code-bg: #1d2026; --notice-bg: #3a3320;
   --hl-comment: #8b949e; --hl-keyword: #ff8a80; --hl-string: #7ee2b8; --hl-number: #f2b66b; --hl-title: #b9a3ff;
   --owner-me: #8db8ee; --owner-son: #ecb068; --owner-brother: #7fd0b4;
+  --sv-toty: #8db8ee; --sv-dreamtoys: #ecb068; --sv-japan: #f08a96; --sv-germany: #7fd0b4; --sv-oppenheim: #b9a3ff; --sv-sweden: #d9c95a;
+  --sv-finalist: #7d848e; --sv-classic: #e0bd5a;
 }

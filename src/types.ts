@@ -30,6 +30,20 @@ export type MyGame = { id: string; title: string; kicker: string; blurb: string;
 /** The "my games" page: its address and name, the intro line, the cards, and the 最新更新 lines (newest first). */
 export type MyGamesPage = { path: string; title: string; intro: string; games: MyGame[]; news: { id: string; date: string; text: string }[] };
 
+/** One award-year of the toy survey: its official source (from the owner's data; url "" when the data names none for that year). */
+export type SurveyEdition = { year: number; url: string; label: string; date?: string; releaseYear?: string; from: string };
+/** One award of the toy survey (data/toy-survey/awards.json): names, region, the owner's note, the official links, one edition per year. */
+export type SurveyAward = { id: string; name: string; fullName: string; region: string; years: string; note: string; links: { label: string; url: string }[]; editions: SurveyEdition[] };
+export type SurveyCategory = { id: string; label: string; short: string };
+/** One toy of the survey (data/toy-survey/items.json) plus what the build adds: vehicle themes, a picture when there is one, a mark when we have it. */
+export type SurveyItem = {
+  id: string; award: string; year: number; tier: string; cat: string; catLabel: string; name: string; brand: string; brandNorm: string; honor: string; mark: string; note: string;
+  veh: string[]; pic?: { src: string; w: number; h: number; source: string }; own?: { href: string; kind: string; title: string };
+};
+/** The data the survey page and its browser side share (the data file is this without the page texts). */
+export type SurveyData = { awards: SurveyAward[]; categories: SurveyCategory[]; synonyms: string[][]; items: SurveyItem[] };
+export type SurveyPage = SurveyData & { path: string; title: string; intro: string; note: string; source: string; dataHref: string; rules: Record<string, { source: string; flags: string }> | null };
+
 export type Route =
   | { kind: "entry"; path: string; lang: Lang; alternates: Alt[] }
   | { kind: "notfound"; path: string; lang: Lang; alternates: Alt[] }
@@ -40,4 +54,5 @@ export type Route =
   | { kind: "tags"; path: string; lang: Lang; alternates: Alt[]; props: { index: string; entries: Entry[] } }
   | { kind: "search"; path: string; lang: Lang; alternates: Alt[]; props: { index: string; tags: { tag: string; count: number }[] } }
   | { kind: "page"; path: string; lang: Lang; alternates: Alt[]; props: { name: string; title: string; summary: string; html: string } }
-  | { kind: "mygames"; path: string; lang: Lang; alternates: Alt[]; props: MyGamesPage };
+  | { kind: "mygames"; path: string; lang: Lang; alternates: Alt[]; props: MyGamesPage }
+  | { kind: "survey"; path: string; lang: Lang; alternates: Alt[]; props: SurveyPage };

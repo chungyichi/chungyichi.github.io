@@ -34,6 +34,14 @@ export const site = {
       // platform: { zh: "瀏覽器（手機可玩）" }, status: { zh: "內測中，尚未公開" }, updated: "2026-11-07", news: { zh: "街區草圖 內測中" }, cta: { zh: "即將推出" }, href: "" },
     ],
   },
+  // The toy survey (玩具調查): six toy awards 2015-2027 from the owner's own compilation (data/toy-survey/, see README "Toy survey"). One page, /<lang>/<slug>/,
+  // its own menu item (after 作品), only in the languages that have a `title` here (zh: the data's labels are Chinese and nothing is machine-translated).
+  toySurvey: {
+    slug: "toy-survey",
+    title: { zh: "玩具調查" },
+    intro: { zh: "美國 TOTY、英國 DreamToys、日本おもちゃ大賞、德國 ToyAward、Oppenheim、瑞典 Årets Leksak，2015 到 2027 年的得獎與入圍玩具，一份清單看完。" },
+    note: { zh: "名單是我整理的，每一屆都附上官方來源，以官方公布為準。品牌名稱已經合併成同一種寫法，類別是我分的，原本的獎項類別也一起列出。" },
+  },
   author: "Chungyi Chi",
   baseUrl: "https://chungyichi.github.io",
   github: "https://github.com/chungyichi",
@@ -134,6 +142,7 @@ export const site = {
     search: { description: { zh: "搜尋標題、摘要與標籤，也能依誰的、類型、平台篩選。", en: "Search titles, summaries and tags. Filter by owner, type or platform." } },
     tags: { description: { zh: "所有標籤，點一個看用到它的文章與收藏。", en: "All tags. Pick one to see the posts and items that use it." } },
     mygames: { description: { zh: "我自己做的小遊戲：重禕的一天，還有內測中的街區草圖。" } },
+    toysurvey: { description: { zh: "六個玩具大獎 2015 到 2027 年，共 {n} 件得獎與入圍玩具：可以搜尋、篩選，也有統計圖。" } },
   },
   postsPerPage: 10,
   // Posts on the home page, as "<section>/<slug>" (a post missing in a language is skipped); newest first. An empty list shows the latest few.

@@ -9,6 +9,7 @@ import { entriesOfSection, tagCounts } from "../src/grid-core.mjs";
 import { resolveGear, filledSets, overviewMode, collectionMore } from "../src/gear.mjs";
 import { evaluateAchievements, resolveProfile, questLog } from "../src/achievements.mjs";
 import { resolveMyGames } from "../src/mygames.mjs";
+import { buildSurvey, loadSurveyData } from "./survey.mjs";
 
 const sectionIds = () => site.sections.map((s) => s.id);
 
@@ -27,7 +28,7 @@ function homeList(posts, featured, limit) {
   return pick.slice(0, Math.max(limit, 5));
 }
 
-export function buildRoutes(model, pages, { langs = site.langs, perPage = site.postsPerPage, grids = {}, homePosts = site.homePosts, featured = site.featured ?? [], featuredToys = site.featuredToys ?? [], gear = site.gear ?? {}, achievements = site.achievements ?? [], fileExists = () => false, meta = site.meta ?? {}, warn = () => {} } = {}) {
+export function buildRoutes(model, pages, { langs = site.langs, perPage = site.postsPerPage, grids = {}, homePosts = site.homePosts, featured = site.featured ?? [], featuredToys = site.featuredToys ?? [], gear = site.gear ?? {}, achievements = site.achievements ?? [], fileExists = () => false, meta = site.meta ?? {}, warn = () => {}, survey = loadSurveyData() } = {}) {
   const routes = [];
   const brief = briefOf(fileExists);
   // A slide of the home page's toy carousel: the toy page's picture (cover), else the square card, else the list thumbnail.
@@ -109,6 +110,15 @@ export function buildRoutes(model, pages, { langs = site.langs, perPage = site.p
     // The games I make myself (site.config.mjs myGames): one page in each language that has a title for it; no machine translation, so another language simply has no such page.
     const mine = resolveMyGames(site, lang);
     if (mine) routes.push({ path: mine.path, kind: "mygames", lang, alternates: alt(mine.path, lang).filter((a) => resolveMyGames(site, a.lang)), shareKey: "mygames", props: mine });
+
+    // The toy survey (site.config.mjs toySurvey, data/toy-survey/): one page in each language that has a title for it. Its data file (all items) is written beside it;
+    // the page renders the first page of the catalog and every chart, the browser filters and pages on the data file.
+    const sv = buildSurvey(site.toySurvey, survey, { lang, posts: model.byLang[lang], fileExists });
+    if (sv) {
+      const { dataText, ...props } = sv;
+      routes.push({ path: sv.path, kind: "survey", lang, alternates: alt(sv.path, lang).filter((a) => buildSurvey(site.toySurvey, survey, { lang: a.lang })), shareKey: "toysurvey", shareCount: sv.items.length,
+        surveyData: { href: sv.dataHref, text: dataText }, props });
+    }
 
     for (const [name, byLang] of Object.entries(pages)) {
       const pg = byLang[lang];

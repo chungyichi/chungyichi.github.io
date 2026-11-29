@@ -1,0 +1,637 @@
+{
+ "source": "9f947efd-global_toy_awards_2015_2027.html",
+ "awards": [
+  {
+   "id": "toty",
+   "name": "美國 TOTY",
+   "fullName": "美國玩具大獎 (TOTY Awards)",
+   "region": "美國",
+   "years": "2015–2027",
+   "note": "2023 年 9 月起獎項年份調整，2023 屆直接銜接 2025 屆，中間未單獨命名 2024 屆；2021 屆收錄完整官方得獎標記。",
+   "links": [
+    {
+     "label": "2027 TOTY 入圍名單（2026 年新品）",
+     "url": "https://www.prnewswire.com/news-releases/2027-toy-of-the-year-finalists-unveiled-302932604.html"
+    },
+    {
+     "label": "2026 TOTY 入圍名單（2025 年新品）",
+     "url": "https://www.toyassociation.org/ta/PressRoom2/News/2025_News/2026-toy-of-the-year-award-finalists-unveiled-at-chicago-toy-and-game-fair.aspx"
+    },
+    {
+     "label": "2025 TOTY 入圍名單（2024 年新品）",
+     "url": "https://www.toyassociation.org/ta/PressRoom2/News/2024_News/the-toy-foundation-announces-2025-toy-of-the-year-toty-award-finalists.aspx"
+    },
+    {
+     "label": "2023 TOTY 入圍名單",
+     "url": "https://www.toyassociation.org/ta/PressRoom2/News/2023_News/the-toy-foundation-reveals-the-2023-toy-of-the-year-awards-finalists.aspx"
+    },
+    {
+     "label": "2022 TOTY 入圍名單",
+     "url": "https://www.prnewswire.com/news-releases/finalists-unveiled-for-2022-toy-of-the-year-toty-awards-301418657.html"
+    },
+    {
+     "label": "2021 TOTY 得獎與完整名單",
+     "url": "https://www.prnewswire.com/news-releases/toy-association-announces-2021-toy-of-the-year-award-winners-301227846.html"
+    },
+    {
+     "label": "2020 TOTY 入圍名單",
+     "url": "https://www.prnewswire.com/news-releases/2020-toy-of-the-year-toty-award-finalists-unveiled-300954560.html"
+    },
+    {
+     "label": "2019 TOTY 入圍名單",
+     "url": "https://www.prnewswire.com/news-releases/2019-toy-of-the-year-toty-award-finalists-unveiled-300747551.html"
+    },
+    {
+     "label": "2018 TOTY 入圍名單",
+     "url": "https://www.prnewswire.com/news-releases/2018-toy-of-the-year-toty-award-finalists-unveiled-by-the-toy-association-300549589.html"
+    },
+    {
+     "label": "2017 TOTY 入圍名單",
+     "url": "https://www.prnewswire.com/news-releases/2017-toy-of-the-year-toty-award-finalists-unveiled-by-toy-industry-association-300366551.html"
+    },
+    {
+     "label": "2016 TOTY 入圍名單",
+     "url": "https://www.prnewswire.com/news-releases/toy-industry-unveils-finalists-for-2016-toy-of-the-year-toty-awards-300180059.html"
+    },
+    {
+     "label": "2015 TOTY 入圍名單",
+     "url": "https://www.prnewswire.com/news-releases/toy-industry-unveils-nominees-for-2015-toy-of-the-year-toty-awards-300000325.html"
+    }
+   ],
+   "editions": [
+    {
+     "year": 2027,
+     "url": "https://www.prnewswire.com/news-releases/2027-toy-of-the-year-finalists-unveiled-302932604.html",
+     "label": "2027 Toy of the Year Finalists Unveiled",
+     "date": "2026-11-07",
+     "releaseYear": "2026 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2026,
+     "url": "https://www.toyassociation.org/ta/PressRoom2/News/2025_News/2026-toy-of-the-year-award-finalists-unveiled-at-chicago-toy-and-game-fair.aspx",
+     "label": "2026 Toy of the Year Award Finalists Unveiled",
+     "date": "2025-11-08",
+     "releaseYear": "2025 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2025,
+     "url": "https://www.toyassociation.org/ta/PressRoom2/News/2024_News/the-toy-foundation-announces-2025-toy-of-the-year-toty-award-finalists.aspx",
+     "label": "2025 Toy of the Year Award Finalists",
+     "date": "2024-11-07",
+     "releaseYear": "2024 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2023,
+     "url": "https://www.toyassociation.org/ta/PressRoom2/News/2023_News/the-toy-foundation-reveals-the-2023-toy-of-the-year-awards-finalists.aspx",
+     "label": "The Toy Foundation Reveals the 2023 Toy of the Year Awards Finalists",
+     "date": "2023-08-21",
+     "releaseYear": "2023 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2022,
+     "url": "https://www.prnewswire.com/news-releases/finalists-unveiled-for-2022-toy-of-the-year-toty-awards-301418657.html",
+     "label": "Finalists Unveiled for 2022 Toy of the Year (TOTY) Awards",
+     "date": "2021-11-08",
+     "releaseYear": "2021 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2021,
+     "url": "https://www.prnewswire.com/news-releases/toy-association-announces-2021-toy-of-the-year-award-winners-301227846.html",
+     "label": "Toy Association Announces 2021 Toy of the Year Award Winners (含完整 117 件入圍名單)",
+     "date": "2021-02-12",
+     "releaseYear": "2020 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2020,
+     "url": "https://www.prnewswire.com/news-releases/2020-toy-of-the-year-toty-award-finalists-unveiled-300954560.html",
+     "label": "2020 Toy of the Year (TOTY) Award Finalists Unveiled",
+     "date": "2019-11-11",
+     "releaseYear": "2019 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2019,
+     "url": "https://www.prnewswire.com/news-releases/2019-toy-of-the-year-toty-award-finalists-unveiled-300747551.html",
+     "label": "2019 Toy of the Year (TOTY) Award Finalists Unveiled",
+     "date": "2018-11-12",
+     "releaseYear": "2018 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2018,
+     "url": "https://www.prnewswire.com/news-releases/2018-toy-of-the-year-toty-award-finalists-unveiled-by-the-toy-association-300549589.html",
+     "label": "2018 Toy of the Year (TOTY) Award Finalists Unveiled",
+     "date": "2017-11-03",
+     "releaseYear": "2017 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2017,
+     "url": "https://www.prnewswire.com/news-releases/2017-toy-of-the-year-toty-award-finalists-unveiled-by-toy-industry-association-300366551.html",
+     "label": "2017 Toy of the Year (TOTY) Award Finalists Unveiled",
+     "date": "2016-11-21",
+     "releaseYear": "2016 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2016,
+     "url": "https://www.prnewswire.com/news-releases/toy-industry-unveils-finalists-for-2016-toy-of-the-year-toty-awards-300180059.html",
+     "label": "Toy Industry Unveils Finalists for 2016 Toy of the Year (TOTY) Awards",
+     "date": "2015-11-17",
+     "releaseYear": "2015 年新品",
+     "from": "data"
+    },
+    {
+     "year": 2015,
+     "url": "https://www.prnewswire.com/news-releases/toy-industry-unveils-nominees-for-2015-toy-of-the-year-toty-awards-300000325.html",
+     "label": "Toy Industry Unveils Nominees for 2015 Toy of the Year (TOTY) Awards",
+     "date": "2014-11-24",
+     "releaseYear": "2014 年新品",
+     "from": "data"
+    }
+   ]
+  },
+  {
+   "id": "dreamtoys",
+   "name": "英國 DreamToys",
+   "fullName": "英國年度玩具大獎 (DreamToys)",
+   "region": "英國",
+   "years": "2015–2026",
+   "note": "英國玩具零售商協會（TRA）每年 11 月公布的聖誕最夯精選：2015–2022 為 Top 12、2023–2024 為 Top 20、2025–2026 為 Top 15，12 年全數收錄共 166 件。",
+   "links": [
+    {
+     "label": "DreamToys 歷年總目錄頁（1998–2026）",
+     "url": "https://www.toyretailersassociation.co.uk/look-back-at-dream-toys/"
+    },
+    {
+     "label": "DreamToys 2026 官方名單（Top 15）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2026/"
+    },
+    {
+     "label": "DreamToys 2025 官方名單（Top 15）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2025/"
+    },
+    {
+     "label": "DreamToys 2024 官方名單（Top 20）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2024/"
+    },
+    {
+     "label": "DreamToys 2023 官方名單（Top 20）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2023/"
+    },
+    {
+     "label": "DreamToys 2022 官方名單（Top 12）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2022/"
+    },
+    {
+     "label": "DreamToys 2021 官方名單（Top 12）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2021/"
+    },
+    {
+     "label": "DreamToys 2020 官方名單（Top 12）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2020/"
+    },
+    {
+     "label": "DreamToys 2019 官方名單（Top 12）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2019/"
+    },
+    {
+     "label": "DreamToys 2018 官方名單（Top 12）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2018/"
+    },
+    {
+     "label": "DreamToys 2017 官方名單（Top 12）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2017/"
+    },
+    {
+     "label": "DreamToys 2016 官方名單（Top 12）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2016/"
+    },
+    {
+     "label": "DreamToys 2015 官方名單（Top 12）",
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2015/"
+    }
+   ],
+   "editions": [
+    {
+     "year": 2026,
+     "url": "https://www.toyretailersassociation.co.uk/look-back-at-dream-toys/",
+     "label": "DreamToys 歷年總目錄頁（1998–2026）",
+     "from": "sources"
+    },
+    {
+     "year": 2025,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2025/",
+     "label": "DreamToys 2025 官方名單（Top 15）",
+     "from": "sources"
+    },
+    {
+     "year": 2024,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2024/",
+     "label": "DreamToys 2024 官方名單（Top 20）",
+     "from": "sources"
+    },
+    {
+     "year": 2023,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2023/",
+     "label": "DreamToys 2023 官方名單（Top 20）",
+     "from": "sources"
+    },
+    {
+     "year": 2022,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2022/",
+     "label": "DreamToys 2022 官方名單（Top 12）",
+     "from": "sources"
+    },
+    {
+     "year": 2021,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2021/",
+     "label": "DreamToys 2021 官方名單（Top 12）",
+     "from": "sources"
+    },
+    {
+     "year": 2020,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2020/",
+     "label": "DreamToys 2020 官方名單（Top 12）",
+     "from": "sources"
+    },
+    {
+     "year": 2019,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2019/",
+     "label": "DreamToys 2019 官方名單（Top 12）",
+     "from": "sources"
+    },
+    {
+     "year": 2018,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2018/",
+     "label": "DreamToys 2018 官方名單（Top 12）",
+     "from": "sources"
+    },
+    {
+     "year": 2017,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2017/",
+     "label": "DreamToys 2017 官方名單（Top 12）",
+     "from": "sources"
+    },
+    {
+     "year": 2016,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2016/",
+     "label": "DreamToys 2016 官方名單（Top 12）",
+     "from": "sources"
+    },
+    {
+     "year": 2015,
+     "url": "https://www.toyretailersassociation.co.uk/dreamtoys-2015/",
+     "label": "DreamToys 2015 官方名單（Top 12）",
+     "from": "sources"
+    }
+   ]
+  },
+  {
+   "id": "japan",
+   "name": "日本おもちゃ大賞",
+   "fullName": "日本玩具大賞 (日本おもちゃ大賞)",
+   "region": "日本",
+   "years": "2015–2026",
+   "note": "日本玩具協會（JTA）主辦，2020 年因疫情停辦一次；本圖鑑完整收錄 2015–2026 共 11 屆各大部門「大賞」、「優秀賞」、「ヒット・セールス賞」與「特別賞」。註：2025 動作部門大賞『グランドモールトミカビル』後因零件召回取消大賞資格，已於卡片加註說明。",
+   "links": [
+    {
+     "label": "一般社團法人 日本玩具協會（toys.or.jp）",
+     "url": "https://www.toys.or.jp/"
+    },
+    {
+     "label": "日本玩具協會 過去のお知らせ",
+     "url": "https://www.toys.or.jp/kako_osirase.html"
+    },
+    {
+     "label": "歴代の「日本おもちゃ大賞」受賞結果まとめ（daivoy.com）",
+     "url": "https://daivoy.com/toy-awards/"
+    },
+    {
+     "label": "2026 タカラトミー 受賞詳細列表",
+     "url": "https://www.takaratomy.co.jp/release/product/2026/16126.html"
+    },
+    {
+     "label": "2025 受賞商品完整清單（toynes.jp）",
+     "url": "https://www.toynes.jp/coverage_20250821toyaward2025/"
+    },
+    {
+     "label": "2024 受賞商品完整清單（toynes.jp）",
+     "url": "https://www.toynes.jp/coverage_20240827toyaward2024/"
+    }
+   ],
+   "editions": [
+    {
+     "year": 2026,
+     "url": "https://www.takaratomy.co.jp/release/product/2026/16126.html",
+     "label": "2026 タカラトミー 受賞詳細列表",
+     "from": "sources"
+    },
+    {
+     "year": 2025,
+     "url": "https://www.toynes.jp/coverage_20250821toyaward2025/",
+     "label": "2025 受賞商品完整清單（toynes.jp）",
+     "from": "sources"
+    },
+    {
+     "year": 2024,
+     "url": "https://www.toynes.jp/coverage_20240827toyaward2024/",
+     "label": "2024 受賞商品完整清單（toynes.jp）",
+     "from": "sources"
+    },
+    {
+     "year": 2023,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2022,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2021,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2019,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2018,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2017,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2016,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2015,
+     "url": "",
+     "label": "",
+     "from": ""
+    }
+   ]
+  },
+  {
+   "id": "germany",
+   "name": "德國 ToyAward",
+   "fullName": "德國紐倫堡玩具展大獎 (ToyAward)",
+   "region": "德國",
+   "years": "2015–2026",
+   "note": "德國紐倫堡國際玩具展（Spielwarenmesse）創新大獎，2021 年因疫情取消實體展與頒獎；2022 年 Baby & Infant 類別未選出入圍。涵蓋 Baby & Infant、PreSchool、SchoolKids、Teenager & Adults、Startup、Sustainability 六大獎項。",
+   "links": [
+    {
+     "label": "ToyAward Finalists & Winners 官方總庫",
+     "url": "https://www.toyaward.de/en/finalists-winner/"
+    },
+    {
+     "label": "ToyAward 2026 Winners（Spielwarenmesse）",
+     "url": "https://www.spielwarenmesse.de/en/mag/magazine/the-toyaward-winners-2026-have-been-announced/"
+    },
+    {
+     "label": "Spielwarenmesse 2025 ToyAward Winners",
+     "url": "https://kyodonewsprwire.jp/release/202501293555"
+    },
+    {
+     "label": "The Winners of the 2024 ToyAward",
+     "url": "https://www.spielwarenmesse.de/en/mag/trends/the-winners-of-the-2024-toyaward/"
+    }
+   ],
+   "editions": [
+    {
+     "year": 2026,
+     "url": "https://www.spielwarenmesse.de/en/mag/magazine/the-toyaward-winners-2026-have-been-announced/",
+     "label": "ToyAward 2026 Winners（Spielwarenmesse）",
+     "from": "sources"
+    },
+    {
+     "year": 2025,
+     "url": "https://kyodonewsprwire.jp/release/202501293555",
+     "label": "Spielwarenmesse 2025 ToyAward Winners",
+     "from": "sources"
+    },
+    {
+     "year": 2024,
+     "url": "https://www.spielwarenmesse.de/en/mag/trends/the-winners-of-the-2024-toyaward/",
+     "label": "The Winners of the 2024 ToyAward",
+     "from": "sources"
+    },
+    {
+     "year": 2023,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2022,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2020,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2019,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2018,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2017,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2016,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2015,
+     "url": "",
+     "label": "",
+     "from": ""
+    }
+   ]
+  },
+  {
+   "id": "oppenheim",
+   "name": "Oppenheim 白金獎",
+   "fullName": "美國奧本海姆白金獎＆藍籌經典獎",
+   "region": "美國",
+   "years": "2016–2026 & 經典",
+   "note": "美國獨立兒童媒體評鑑機構，採「實測分齡制」頒發最高榮譽 Platinum 白金獎（含 2026／2025／2024／2023／2020／2016 各年齡層代表名單）及上市滿 5 年仍歷久彌新的 Blue Chip Classic 藍籌經典獎。",
+   "links": [
+    {
+     "label": "Oppenheim Platinum Award 白金獎總覽",
+     "url": "https://www.toyportfolio.com/platinum"
+    },
+    {
+     "label": "Oppenheim Awards 分齡與藍籌經典總目錄",
+     "url": "https://www.toyportfolio.com/awards-1"
+    }
+   ],
+   "editions": [
+    {
+     "year": 2026,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2025,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2024,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2023,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2020,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2016,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 0,
+     "url": "",
+     "label": "",
+     "from": ""
+    }
+   ]
+  },
+  {
+   "id": "sweden",
+   "name": "瑞典 Årets Leksak",
+   "fullName": "瑞典年度玩具大獎 (Årets Leksak)",
+   "region": "瑞典",
+   "years": "2015–2026",
+   "note": "瑞典玩具與嬰幼兒產業協會（Lek- och Babybranschen）主辦，重視北歐幼兒安全、木質工藝與永續環保（BRIO、Plus-Plus 等常客）。2026 年改制為五大平行獎項（Småbarn、Förskolebarn、Skolbarn、Innovation、Kidult），不再設單一總冠軍。",
+   "links": [
+    {
+     "label": "Årets Leksak 官方專頁（lekobaby.se）",
+     "url": "https://www.lekobaby.se/%C3%A5rets-leksak"
+    }
+   ],
+   "editions": [
+    {
+     "year": 2026,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2025,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2024,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2023,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2022,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2021,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2020,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2019,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2018,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2017,
+     "url": "",
+     "label": "",
+     "from": ""
+    },
+    {
+     "year": 2015,
+     "url": "",
+     "label": "",
+     "from": ""
+    }
+   ]
+  }
+ ]
+}

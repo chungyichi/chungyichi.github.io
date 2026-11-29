@@ -9,6 +9,7 @@ import { loadPosts, loadPages } from "./load.mjs";
 import { buildRoutes } from "./routes.mjs";
 import { publishedFileExists } from "./files.mjs";
 import { document_ } from "./template.mjs";
+import { SURVEY_MEDIA } from "./survey.mjs";
 
 // URLs are percent-encoded (a Chinese tag is /zh/tags/%E6%97%A5%E6%9C%AC/); the server decodes the request before it looks at the disk, so the folder is named with the real characters.
 const out = (p) => join("dist", decodeURI(p.endsWith("/") ? p + "index.html" : p));
@@ -37,12 +38,15 @@ export async function main() {
     if (route.postCss) write(join("dist", route.postCss.href), route.postCss.text);   // same file for each language of the post
     if (route.postJs) write(join("dist", route.postJs.href), route.postJs.text);
     if (route.searchIndex) write(join("dist", route.searchIndex.href), route.searchIndex.text);
+    if (route.surveyData) write(join("dist", route.surveyData.href), route.surveyData.text);
   }
   // Pictures and other files of published posts: content/<section>/media/** -> /media/<section>/** (private ones are never copied)
   for (const sec of site.sections) {
     const dir = join("content", sec.id, "media");
     if (existsSync(dir)) cpSync(dir, join("dist", "media", sec.id), { recursive: true });
   }
+  // The toy survey's pictures (optional; see scripts/survey.mjs): content/survey/media/** -> /media/survey/**
+  if (existsSync(join("content", SURVEY_MEDIA, "media"))) cpSync(join("content", SURVEY_MEDIA, "media"), join("dist", "media", SURVEY_MEDIA), { recursive: true });
   write("dist/sitemap.xml", sitemap(site.baseUrl, routes.filter((r) => r.kind !== "notfound" && r.kind !== "entry" && r.kind !== "search" && r.kind !== "tags").map((r) => ({ path: r.path, alternates: (r.alternates || []).filter((a) => a.translated !== false) }))));
   write("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.baseUrl}/sitemap.xml\n`);
   write("dist/.nojekyll", "");
