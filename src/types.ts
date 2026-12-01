@@ -42,7 +42,7 @@ export type SurveyItem = {
 };
 /** The data the survey page and its browser side share (the data file is this without the page texts). */
 export type SurveyData = { awards: SurveyAward[]; categories: SurveyCategory[]; synonyms: string[][]; items: SurveyItem[] };
-export type SurveyPage = SurveyData & { path: string; title: string; intro: string; note: string; source: string; dataHref: string; rules: Record<string, { source: string; flags: string }> | null };
+export type SurveyPage = SurveyData & { view: "explore" | "catalog" | "stats" | "sources"; catalogPath: string; path: string; title: string; intro: string; note: string; source: string; dataHref: string; rules: Record<string, { source: string; flags: string }> | null };
 
 export type Route =
   | { kind: "entry"; path: string; lang: Lang; alternates: Alt[] }

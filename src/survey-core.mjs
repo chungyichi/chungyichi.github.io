@@ -18,6 +18,13 @@ export const VEHICLE_SUBS = [
   { id: "rc_f1_brick", label: "遙控車／F1／積木車", rule: "VEH_CAR_RC_RE" },
 ];
 export const VIEWS = ["wall", "group"];
+/** The survey's pages: the first is at the survey's own address, the others under it (scripts/routes.mjs makes one route each). */
+export const SURVEY_PAGES = [
+  { id: "explore", slug: "", label: "逛逛" },
+  { id: "catalog", slug: "catalog/", label: "目錄" },
+  { id: "stats", slug: "stats/", label: "統計與圖表" },
+  { id: "sources", slug: "sources/", label: "獎項與來源" },
+];
 /** Year 0 is an award without a year (Oppenheim Blue Chip Classic); in the address it is year=classic. */
 // Where to look an item up (the owner's survey needs these on every card): pictures, videos, a shop search.
 // Only links the reader opens; nothing here is fetched by the site. Shop and video wording follow the award's country.
@@ -259,12 +266,13 @@ export function surveyView(items, state, lookup, perPage = SURVEY_PER_PAGE) {
 // ---------------------------------------------------------------- browsing by picture (shelves, the sheet's related toys)
 
 /**
- * Up to n toys WITH a picture for a shelf: winners first, then the newest, taken in turn from each award so one award does not fill the row.
+ * Up to n toys for a shelf: those with a picture first, then winners, then the newest, taken in turn from each award so one award does not
+ * fill the row. A toy without a picture shows as a tile with its name, so an award with few pictures is still there.
  */
 export function shelfPick(items, n = 16) {
   const byAward = new Map();
   const y = (it) => (it.year === 0 ? -1 : it.year);
-  const sorted = items.filter((it) => it.pic).sort((a, b) => (b.tier === "winner") - (a.tier === "winner") || y(b) - y(a));
+  const sorted = [...items].sort((a, b) => (b.pic ? 1 : 0) - (a.pic ? 1 : 0) || (b.tier === "winner") - (a.tier === "winner") || y(b) - y(a));
   for (const it of sorted) byAward.set(it.award, [...(byAward.get(it.award) ?? []), it]);
   const rows = AWARD_IDS.map((id) => byAward.get(id) ?? []).filter((r) => r.length);
   const out = [];
@@ -272,9 +280,9 @@ export function shelfPick(items, n = 16) {
   return out;
 }
 
-/** n toys with a picture, picked by `rand` (Math.random in the browser; a fixed function in the build and the tests). */
+/** n toys out of all of them, with or without a picture, picked by `rand` (Math.random in the browser; a fixed function in the build and the tests). */
 export function luckyPick(items, n = 14, rand = Math.random) {
-  const pool = items.filter((it) => it.pic);
+  const pool = [...items];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];

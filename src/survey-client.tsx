@@ -2,12 +2,15 @@
 // address in step (?q=&award=&year=&cat=&brand=&tier=&veh=&view=&page=). The links of the statistics and charts (data-sv) filter in place.
 // The server-rendered first page stays on screen until the data is here (and stays if the fetch fails; every link then loads the page).
 import { createRoot } from "react-dom/client";
-import { Shelf, SV, SurveyBrowser, type CatalogItem, type SurveyState } from "./SurveyCatalog";
+import { Shelf, SV, SurveyBrowser, SurveySheet, type CatalogItem, type SurveyState } from "./SurveyCatalog";
 import { isPlainClick } from "./cards";
 import { luckyPick, parseSurveyState, searchText, surveyHref, synonymLookup, yearsOf, CLASSIC_YEAR } from "./survey-core.mjs";
 import type { SurveyData } from "./types";
 
-const host = document.getElementById("survey");
+// #survey is the catalog (its own page); #survey-sheet is on the survey's other pages, where only a toy's sheet opens (over the page) and
+// every filter leads to the catalog page.
+const browse = document.getElementById("survey");
+const host = browse ?? document.getElementById("survey-sheet");
 if (host) {
   const path = host.dataset.path ?? location.pathname;
   const catalog = document.getElementById("catalog");
@@ -36,11 +39,25 @@ if (host) {
         if (sheetPushed) history.back();
         else go({ ...read(), item: "" }, true);
       };
-      const draw = (state: SurveyState) => root.render(<SurveyBrowser path={path} awards={data.awards} categories={data.categories} items={items} lookup={lookup} state={state} go={go} closeItem={closeItem} />);
+      // the address of a state: on the catalog page everything is in it; elsewhere only the open toy, on this page's own address
+      const addr = (state: SurveyState) => (browse ? surveyHref(path, state) : `${location.pathname}${state.item ? `?item=${encodeURIComponent(state.item)}` : ""}`);
+      const draw = (state: SurveyState) =>
+        root.render(
+          browse ? (
+            <SurveyBrowser path={path} awards={data.awards} categories={data.categories} items={items} lookup={lookup} state={state} go={go} closeItem={closeItem} />
+          ) : (
+            <SurveySheet path={path} awards={data.awards} categories={data.categories} items={items} state={state} go={go} closeItem={closeItem} />
+          ),
+        );
       // typing replaces the address (one history entry per search, not per letter); every other change adds one
       const go = (state: SurveyState, replace = false) => {
         const before = read();
-        const href = surveyHref(path, state);
+        // a filter chosen in a sheet on a page without the catalog: go to the catalog page
+        if (!browse && !state.item && surveyHref(path, state) !== path) {
+          location.assign(surveyHref(path, state));
+          return;
+        }
+        const href = addr(state);
         const nextToy = Boolean(before.item && state.item);
         if (replace || nextToy) history.replaceState(null, "", href);
         else history.pushState(null, "", href);
@@ -68,7 +85,7 @@ if (host) {
         const a = target?.closest?.("a[data-sv]");
         if (!(a instanceof HTMLAnchorElement || a instanceof SVGAElement)) return;
         const url = new URL(a instanceof HTMLAnchorElement ? a.href : a.href.baseVal, location.href);
-        if (url.pathname !== path) return;
+        if (!browse || url.pathname !== path) return;
         e.preventDefault();
         const state = parseSurveyState(url.search, known);
         history.pushState(null, "", surveyHref(path, state));
@@ -77,7 +94,7 @@ if (host) {
       });
       const first = read();
       draw(first);
-      if (surveyHref(path, { ...first, item: "" }) !== path) catalog?.scrollIntoView();
+      if (browse && surveyHref(path, { ...first, item: "" }) !== path) catalog?.scrollIntoView();
       // the random shelf: the build shows a fixed pick, the browser a fresh one each time
       const lucky = document.getElementById("sv-lucky");
       if (lucky) {

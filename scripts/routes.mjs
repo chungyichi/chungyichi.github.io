@@ -10,6 +10,7 @@ import { resolveGear, filledSets, overviewMode, collectionMore } from "../src/ge
 import { evaluateAchievements, resolveProfile, questLog } from "../src/achievements.mjs";
 import { resolveMyGames } from "../src/mygames.mjs";
 import { buildSurvey, loadSurveyData } from "./survey.mjs";
+import { SURVEY_PAGES } from "../src/survey-core.mjs";
 
 const sectionIds = () => site.sections.map((s) => s.id);
 
@@ -116,8 +117,12 @@ export function buildRoutes(model, pages, { langs = site.langs, perPage = site.p
     const sv = buildSurvey(site.toySurvey, survey, { lang, posts: model.byLang[lang], fileExists });
     if (sv) {
       const { dataText, ...props } = sv;
-      routes.push({ path: sv.path, kind: "survey", lang, alternates: alt(sv.path, lang).filter((a) => buildSurvey(site.toySurvey, survey, { lang: a.lang })), shareKey: "toysurvey", shareCount: sv.items.length,
-        surveyData: { href: sv.dataHref, text: dataText }, props });
+      // one route per page of the survey (src/survey-core.mjs SURVEY_PAGES): the first at the survey's address, the others under it
+      for (const pg of SURVEY_PAGES) {
+        const path = `${sv.path}${pg.slug}`;
+        routes.push({ path, kind: "survey", lang, alternates: alt(path, lang).filter((a) => buildSurvey(site.toySurvey, survey, { lang: a.lang })), shareKey: "toysurvey", shareCount: sv.items.length,
+          surveyData: { href: sv.dataHref, text: dataText }, props: { ...props, view: pg.id } });
+      }
     }
 
     for (const [name, byLang] of Object.entries(pages)) {

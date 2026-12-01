@@ -175,3 +175,9 @@
 .sv-more { margin-top: 0.6rem; }
 .sv-more > summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
 .sv-more .sv-filters { margin-top: 0.4rem; }
+
+/* ---- the survey's pages as tabs under its heading */
+.sv-tabs { gap: 0.3rem 0.4rem; border-bottom: 0; padding-bottom: 0; }
+.sv-tabs a { padding: 0.25rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; color: var(--fg); text-decoration: none; font-size: 0.95rem; }
+.sv-tabs a:hover { border-color: var(--accent); }
+.sv-tabs a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }

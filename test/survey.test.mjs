@@ -145,10 +145,10 @@ test("browsing by picture: the wall puts pictures first, the picture filter, she
   const only = surveyView(items, { ...emptyState(), pic: "1", award: "japan" }, new Map());
   assert.deepEqual(only.items.map((it) => it.id), ["j2", "j1"]);
   assert.equal(only.counts.award.toty, 2, "counts of the other filters follow the picture filter");
-  assert.deepEqual(shelfPick(items).map((it) => it.id), ["t2", "j2", "t3", "j1"], "winner first, then newest, one award after the other");
+  assert.deepEqual(shelfPick(items).map((it) => it.id), ["t2", "j2", "t3", "j1", "t1", "j3"], "pictures first, then winners, then newest, one award after the other; the ones without a picture last");
   assert.equal(shelfPick(items, 3).length, 3);
   assert.deepEqual(luckyPick(items, 2, () => 0).map((it) => it.id).length, 2);
-  assert.ok(luckyPick(items, 10, () => 0.5).every((it) => it.pic));
+  assert.equal(luckyPick(items, 10, () => 0.5).length, 6, "the random row draws from every toy, with or without a picture");
   const rel = relatedTo(items.find((it) => it.id === "t1"), items);
   assert.deepEqual(rel.brand.map((it) => it.id), ["t3", "t2"], "same brand, pictures first, not itself");
   assert.deepEqual(rel.peers.map((it) => it.id), ["j3"], "same category and year from other brands");
@@ -222,7 +222,9 @@ test("routes: one survey page in zh, with its share description and data file, a
   const toy = { section: "toys", lang: "zh", slug: "hot-wheels-city-ultimate-t-rex-transporter", title: "風火輪 City 終極霸王龍運輸車", date: "2026-11-27", tags: ["Hot Wheels"], owner: "son", html: "" };
   const routes = buildRoutes(buildModel([toy], ["zh", "en"], site.sections), {}, { langs: ["zh", "en"] });
   const sv = routes.filter((r) => r.kind === "survey");
-  assert.deepEqual(sv.map((r) => r.path), ["/zh/toy-survey/"]);
+  assert.deepEqual(sv.map((r) => r.path), ["/zh/toy-survey/", "/zh/toy-survey/catalog/", "/zh/toy-survey/stats/", "/zh/toy-survey/sources/"], "one route per page of the survey");
+  assert.deepEqual(sv.map((r) => r.props.view), ["explore", "catalog", "stats", "sources"]);
+  assert.equal(sv[0].props.catalogPath, "/zh/toy-survey/catalog/");
   assert.deepEqual(sv[0].alternates, []);
   assert.match(sv[0].description, /2222/);
   assert.equal(sv[0].surveyData.href, sv[0].props.dataHref);

@@ -15,6 +15,7 @@ import {
   bubbleLayout,
   countBy,
   emptyState,
+  SURVEY_PAGES,
   luckyPick,
   shelfPick,
   perYear,
@@ -408,7 +409,9 @@ function Sources({ page }: { page: SurveyPage }) {
 
 export function SurveyPageView({ page }: { page: SurveyPage }) {
   const rules = page.rules;
-  const { path, items, awards, categories } = page;
+  // every filter and toy link goes to the catalog page; `page.path` is the survey's own address (its first page)
+  const { items, awards, categories, view } = page;
+  const path = page.catalogPath;
   const lookup = synonymLookup(page.synonyms);
   const years = items.map((it) => it.year).filter((y) => y > 0);
   const winners = items.filter((it) => it.tier === "winner").length;
@@ -434,20 +437,20 @@ export function SurveyPageView({ page }: { page: SurveyPage }) {
         <p className="meta">
           共 {items.length} 件 · {awards.length} 個獎項 · {Math.min(...years)}–{Math.max(...years)} 年 · 得獎 {winners} 件
         </p>
-        <nav className="sv-jump" aria-label="本頁內容">
-          <a href="#explore">逛逛</a>
-          <a href="#catalog">{SV.catalog}</a>
-          <a href="#stats">統計</a>
-          <a href="#vehicles">車輛</a>
-          <a href="#charts">圖表</a>
-          <a href="#sources">獎項與來源</a>
+<nav className="sv-jump sv-tabs" aria-label="玩具調查的分頁">
+          {SURVEY_PAGES.map((pg: { id: string; slug: string; label: string }) => (
+            <a key={pg.id} href={`${page.path}${pg.slug}`} aria-current={pg.id === view ? "page" : undefined}>
+              {pg.label}
+            </a>
+          ))}
         </nav>
       </header>
 
+      {view === "explore" && (
       <section id="explore" className="sv-section" aria-labelledby="sv-h-explore">
         <h2 id="sv-h-explore">逛逛</h2>
         <p className="meta">
-          {items.length} 件裡有 {pictured} 件找到圖片，先從有圖的逛起。點一張圖看詳細資料和相關的玩具，往左滑看更多。
+          點任何一件看詳細資料和相關的玩具，往左滑看更多。{items.length} 件裡有 {pictured} 件找到圖片，沒有圖的用名稱顯示。要搜尋或篩選請到<a href={path}>目錄</a>。
         </p>
         <div id="sv-lucky" data-title="隨便看看">
           <Shelf title="隨便看看" items={luckyPick(items, 14, fixedRand)} path={path} awards={awardMap} />
@@ -455,21 +458,28 @@ export function SurveyPageView({ page }: { page: SurveyPage }) {
         {shelves.map((sh) => (
           <Shelf key={sh.id} title={sh.title} items={shelfPick(sh.of)} path={path} awards={awardMap} more={{ href: hrefFor(path, sh.filter), count: sh.of.length }} />
         ))}
+        <div id="survey-sheet" data-data={page.dataHref} data-path={path} />
       </section>
+      )}
 
+      {view === "catalog" && (
       <section id="catalog" className="sv-section" aria-labelledby="sv-h-catalog">
         <h2 id="sv-h-catalog">{SV.catalog}</h2>
         <div id="survey" data-data={page.dataHref} data-path={path}>
           <SurveyBrowser path={path} awards={awards} categories={categories} items={items as CatalogItem[]} lookup={lookup} state={emptyState()} />
         </div>
         <noscript>
-          <p className="notice">搜尋、篩選、詳細資料和換頁需要 JavaScript；沒有的話這裡只有第一頁。下面的統計、圖表和來源都可以直接看。</p>
+          <p className="notice">搜尋、篩選、詳細資料和換頁需要 JavaScript；沒有的話這裡只有第一頁。統計、圖表和來源那兩頁都可以直接看。</p>
         </noscript>
       </section>
+      )}
+
+      {view === "stats" && (
+      <>
 
       <section id="stats" className="sv-section" aria-labelledby="sv-h-stats">
         <h2 id="sv-h-stats">統計</h2>
-        <p className="meta">點任何一條或一個數字，就會在目錄裡篩選出那些玩具。</p>
+        <p className="meta">點任何一條或一個數字，就會到目錄看那些玩具。</p>
         <div className="sv-cols">
           <figure className="sv-figure">
             <figcaption>各獎項件數</figcaption>
@@ -540,6 +550,10 @@ export function SurveyPageView({ page }: { page: SurveyPage }) {
         </figure>
       </section>
 
+      </>
+      )}
+
+      {view === "sources" && (
       <section id="sources" className="sv-section" aria-labelledby="sv-h-sources">
         <h2 id="sv-h-sources">獎項與來源</h2>
         {page.note && <p>{page.note}</p>}
@@ -548,6 +562,7 @@ export function SurveyPageView({ page }: { page: SurveyPage }) {
         </p>
         <Sources page={page} />
       </section>
+      )}
     </div>
   );
 }

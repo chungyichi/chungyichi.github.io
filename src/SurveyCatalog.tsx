@@ -70,11 +70,14 @@ export function honorText(it: SurveyItem): string {
   return plainLabel(it.honor);
 }
 
+/** The survey's sources page, from the catalog's address (the two are pages of one survey, src/survey-core.mjs SURVEY_PAGES). */
+const sourcesPathOf = (catalogPath: string) => catalogPath.replace(/catalog\/$/, "sources/");
+
 /** The official source of an item's award and year, or the award's list of sources on this page when the data names none for that year. */
-export function sourceOf(it: SurveyItem, award: SurveyAward | undefined): { href: string; outside: boolean; label: string } {
+export function sourceOf(it: SurveyItem, award: SurveyAward | undefined, sourcesPath = ""): { href: string; outside: boolean; label: string } {
   const ed = award?.editions.find((e) => e.year === it.year);
   if (ed?.url) return { href: ed.url, outside: true, label: ed.label };
-  return { href: `#src-${it.award}`, outside: false, label: SV.sourcesOfAward };
+  return { href: `${sourcesPath}#src-${it.award}`, outside: false, label: SV.sourcesOfAward };
 }
 
 /** A picture if the build found one, else a tile with the name and the brand tinted by the award's colour (as a book without a cover). */
@@ -117,7 +120,7 @@ function stateLink(ctx: Ctx, next: SurveyState) {
 /** The facts every view shows: brand (a link that filters by it), award and year, the honour, the category, the note, the links. */
 function Facts({ it, ctx, showAward }: { it: SurveyItem; ctx: Ctx; showAward: boolean }) {
   const award = ctx.awards.get(it.award);
-  const src = sourceOf(it, award);
+  const src = sourceOf(it, award, sourcesPathOf(ctx.path));
   const cat = ctx.cats.get(it.cat);
   const look = lookupLinks(it);
   return (
@@ -348,6 +351,14 @@ function Filter({ name, label, value, options, counts, ctx, wide }: { name: keyo
   );
 }
 
+/** Only a toy's sheet, for the survey's pages that have no catalog (the browser side mounts it where a toy was tapped). */
+export function SurveySheet({ path, awards, categories, items, state, go, closeItem }: { path: string; awards: SurveyAward[]; categories: SurveyCategory[]; items: CatalogItem[]; state: SurveyState; go: (s: SurveyState, replace?: boolean) => void; closeItem: () => void }) {
+  const open = state.item ? items.find((it) => it.id === state.item) : undefined;
+  if (!open) return null;
+  const ctx: Ctx = { path, awards: new Map(awards.map((a) => [a.id, a])), cats: new Map(categories.map((c) => [c.id, c])), state, go, closeItem };
+  return <ItemSheet it={open} ctx={ctx} items={items} />;
+}
+
 /**
  * The whole catalog for a state. `items` are in catalog order (scripts/survey.mjs); `lookup` is synonymLookup of the owner's synonym groups.
  * Without `go` (the build) the controls are shown disabled: they need JavaScript, and the page says so.
@@ -379,7 +390,7 @@ export function SurveyBrowser({ path, awards, categories, items, lookup, state, 
     ) : (
       groupByAwardYear(v.items).map((g: { award: string; year: number; items: CatalogItem[] }) => {
         const award = ctx.awards.get(g.award);
-        const src = sourceOf(g.items[0]!, award);
+        const src = sourceOf(g.items[0]!, award, sourcesPathOf(ctx.path));
         return (
           <section key={`${g.award}-${g.year}`} className="sv-group">
             <h3>

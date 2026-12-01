@@ -58,6 +58,7 @@ export function buildSurvey(config, data, { lang, posts = [], fileExists = () =>
   const href = `/toy-survey/data.${createHash("sha1").update(text).digest("hex").slice(0, 10)}.json`;
   return {
     path: `/${lang}/${config.slug}/`,
+    catalogPath: `/${lang}/${config.slug}/catalog/`,
     title,
     intro: pick(config.intro, lang),
     note: pick(config.note, lang),
