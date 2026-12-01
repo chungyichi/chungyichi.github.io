@@ -17,7 +17,7 @@ export const VEHICLE_SUBS = [
   { id: "rescue_truck", label: "救援車／卡車／工程車", rule: "VEH_TRUCK_RE" },
   { id: "rc_f1_brick", label: "遙控車／F1／積木車", rule: "VEH_CAR_RC_RE" },
 ];
-export const VIEWS = ["group", "wall"];
+export const VIEWS = ["wall", "group"];
 /** Year 0 is an award without a year (Oppenheim Blue Chip Classic); in the address it is year=classic. */
 // Where to look an item up (the owner's survey needs these on every card): pictures, videos, a shop search.
 // Only links the reader opens; nothing here is fetched by the site. Shop and video wording follow the award's country.
@@ -155,11 +155,12 @@ export const matchesQuery = (text, words) => words.every((word) => matchesWord(t
 
 // ---------------------------------------------------------------- state in the address
 
-const FILTERS = ["award", "year", "cat", "brand", "tier", "veh"];
-export const emptyState = () => ({ q: "", award: "", year: "", cat: "", brand: "", tier: "", veh: "", view: "group", page: 1 });
+const FILTERS = ["award", "year", "cat", "brand", "tier", "veh", "pic"];
+/** view: the card wall (pictures first) is the default, "group" is the list by award and year. pic "1": only toys with a picture. item: the toy whose sheet is open. */
+export const emptyState = () => ({ q: "", award: "", year: "", cat: "", brand: "", tier: "", veh: "", pic: "", view: "wall", page: 1, item: "" });
 
 /**
- * The state from ?q=&award=&year=&cat=&brand=&tier=&veh=&view=&page=. A value the data does not have is ignored.
+ * The state from ?q=&award=&year=&cat=&brand=&tier=&veh=&pic=&view=&page=&item=. A value the data does not have is ignored.
  * @param {URLSearchParams|string} search @param {{ awards: string[], years: string[], cats: string[], brands: Set<string>|string[] }} known
  */
 export function parseSurveyState(search, known) {
@@ -176,7 +177,9 @@ export function parseSurveyState(search, known) {
   s.brand = pick("brand", known.brands);
   s.tier = pick("tier", TIERS.map((t) => t.id));
   s.veh = pick("veh", ["all", ...VEHICLE_SUBS.map((v) => v.id)]);
-  s.view = pick("view", VIEWS) || "group";
+  s.pic = p.get("pic") === "1" ? "1" : "";
+  s.view = pick("view", VIEWS) || "wall";
+  s.item = known.ids ? pick("item", known.ids) : "";
   const page = p.get("page") ?? "";
   s.page = /^\d{1,5}$/.test(page) ? Math.max(1, Number(page)) : 1;
   return s;
@@ -186,8 +189,9 @@ export function surveyHref(path, state, hash = "") {
   const p = new URLSearchParams();
   if (state.q?.trim()) p.set("q", state.q.trim());
   for (const key of FILTERS) if (state[key]) p.set(key, state[key]);
-  if (state.view && state.view !== "group") p.set("view", state.view);
+  if (state.view && state.view !== "wall") p.set("view", state.view);
   if (state.page > 1) p.set("page", String(state.page));
+  if (state.item) p.set("item", state.item);
   const q = p.toString();
   return `${path}${q ? `?${q}` : ""}${hash}`;
 }
@@ -201,6 +205,7 @@ const valueOf = {
   cat: (it) => it.cat,
   brand: (it) => it.brandNorm,
   tier: (it) => it.tier,
+  pic: (it) => (it.pic ? "1" : "0"),
 };
 const passes = (it, key, want) => {
   if (!want) return true;
@@ -244,9 +249,47 @@ export function surveyView(items, state, lookup, perPage = SURVEY_PER_PAGE) {
       bucket[""] = (bucket[""] ?? 0) + 1;
     }
   }
+  // the card wall shows the toys with a picture first (the order within each half stays the catalog order)
+  if (state.view === "wall") matched.sort((a, b) => (b.pic ? 1 : 0) - (a.pic ? 1 : 0));
   const pages = Math.max(1, Math.ceil(matched.length / perPage));
   const page = Math.min(Math.max(1, state.page | 0), pages);
   return { total: items.length, matched: matched.length, counts, notes, page, pages, items: matched.slice((page - 1) * perPage, page * perPage) };
+}
+
+// ---------------------------------------------------------------- browsing by picture (shelves, the sheet's related toys)
+
+/**
+ * Up to n toys WITH a picture for a shelf: winners first, then the newest, taken in turn from each award so one award does not fill the row.
+ */
+export function shelfPick(items, n = 16) {
+  const byAward = new Map();
+  const y = (it) => (it.year === 0 ? -1 : it.year);
+  const sorted = items.filter((it) => it.pic).sort((a, b) => (b.tier === "winner") - (a.tier === "winner") || y(b) - y(a));
+  for (const it of sorted) byAward.set(it.award, [...(byAward.get(it.award) ?? []), it]);
+  const rows = AWARD_IDS.map((id) => byAward.get(id) ?? []).filter((r) => r.length);
+  const out = [];
+  for (let i = 0; out.length < n && rows.some((r) => i < r.length); i++) for (const r of rows) if (i < r.length && out.length < n) out.push(r[i]);
+  return out;
+}
+
+/** n toys with a picture, picked by `rand` (Math.random in the browser; a fixed function in the build and the tests). */
+export function luckyPick(items, n = 14, rand = Math.random) {
+  const pool = items.filter((it) => it.pic);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, n);
+}
+
+/** The toys shown under a toy's sheet: the same brand, and the same category in the same year (other awards too). Pictures first, never the toy itself. */
+export function relatedTo(item, items, n = 12) {
+  const picFirst = (list) => list.sort((a, b) => (b.pic ? 1 : 0) - (a.pic ? 1 : 0)).slice(0, n);
+  const others = items.filter((it) => it.id !== item.id);
+  return {
+    brand: picFirst(others.filter((it) => it.brandNorm === item.brandNorm)),
+    peers: picFirst(others.filter((it) => it.cat === item.cat && it.year === item.year && it.brandNorm !== item.brandNorm)),
+  };
 }
 
 /** A list already in catalog order, grouped by award and year: [{ award, year, items }]. */

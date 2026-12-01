@@ -42,7 +42,7 @@
 .sv-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem 1.2rem; }
 @media (min-width: 46rem) { .sv-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sv-row { display: flex; gap: 0.7rem; align-items: flex-start; min-width: 0; }
-.sv-row .sv-pic { flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+.sv-row .sv-pic { display: block; flex: none; width: 4.5rem; height: 4.5rem; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
 .sv-row .sv-pic img { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--code-bg); }
 .sv-row .book-tile { padding: 8%; gap: 0; }
 .sv-row .book-tile-title { font-size: 0.6rem; font-weight: 600; -webkit-line-clamp: 4; }
@@ -67,11 +67,18 @@
 @media (min-width: 40rem) { .sv-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 1rem; } }
 @media (min-width: 58rem) { .sv-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .sv-card { position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--bg); overflow: hidden; }
-.sv-card .sv-pic { aspect-ratio: 1; background: var(--code-bg); }
+.sv-card .sv-pic { display: block; aspect-ratio: 1; background: var(--code-bg); }
+.sv-card-open { display: block; color: var(--fg); text-decoration: none; }
+.sv-card-open .sv-name { display: -webkit-box; padding: 0.55rem 0.7rem 0; font-weight: 600; }
+.sv-card-open:hover .sv-name, .sv-row .sv-name a:hover { text-decoration: underline; }
+.sv-card .sv-pic img, .sv-pcard-pic img { transition: transform 0.2s ease; }
+.sv-card-open:hover .sv-pic img, .sv-pcard a:hover img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .sv-card .sv-pic img, .sv-pcard-pic img { transition: none; } }
+.sv-row .sv-name a { color: var(--fg); text-decoration: none; }
 .sv-card .sv-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .sv-card .book-tile-title { font-size: 0.92rem; }
 .sv-card .sv-own { position: absolute; top: 0.45rem; left: 0.45rem; }
-.sv-card .sv-body { padding: 0.55rem 0.7rem 0.7rem; }
+.sv-card .sv-body { padding: 0.15rem 0.7rem 0.7rem; }
 .sv-card .sv-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---- charts: hand-written SVG; every mark is a link (focus ring on keyboard use) */
@@ -123,3 +130,48 @@
 .sv-source-links, .sv-editions { padding-left: 1.2rem; margin: 0.3rem 0; font-size: 0.9rem; overflow-wrap: anywhere; }
 .sv-editions li { margin: 0.15rem 0; }
 .sv-chart a, .sv-chart a:hover { text-decoration: none; }
+
+/* ---- browsing by picture: shelves that scroll sideways, small picture cards */
+.sv-shelf { margin: 1.1rem 0 0; min-width: 0; }
+.sv-shelf h3 { display: flex; align-items: baseline; gap: 0.6rem; font-size: 1.05rem; margin: 0 0 0.45rem; }
+.sv-shelf-more { margin-left: auto; font-size: 0.85rem; font-weight: 400; white-space: nowrap; }
+.sv-shuffle { font: inherit; font-size: 0.85rem; padding: 0.15rem 0.8rem; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
+.sv-shuffle:hover { background: var(--accent); color: var(--accent-fg); }
+.sv-shelf-row { list-style: none; margin: 0; padding: 0 0 0.5rem; display: flex; gap: 0.7rem; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.sv-pcard { flex: none; width: 8.2rem; scroll-snap-align: start; }
+@media (min-width: 40rem) { .sv-pcard { width: 9.5rem; } }
+.sv-pcard a { display: flex; flex-direction: column; gap: 0.2rem; color: var(--fg); text-decoration: none; }
+.sv-pcard-pic { position: relative; display: block; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--code-bg); }
+.sv-pcard-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sv-pcard-pic .book-tile { padding: 8%; }
+.sv-pcard-pic .book-tile-title { font-size: 0.75rem; }
+.sv-pcard-win { position: absolute; left: 0.35rem; bottom: 0.35rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 600; line-height: 1.7; background: var(--accent); color: var(--accent-fg); }
+.sv-pcard-name { font-size: 0.82rem; line-height: 1.35; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.sv-pcard a:hover .sv-pcard-name { text-decoration: underline; }
+.sv-pcard-meta { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- quick chips (the catalog's three switches, the sheet's filters) */
+.sv-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.6rem 0 0; }
+.sv-chips a { display: inline-block; padding: 0.15rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.85rem; color: var(--fg); text-decoration: none; background: var(--bg); }
+.sv-chips a:hover { border-color: var(--accent); }
+.sv-chips a.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+
+/* ---- a toy's sheet: from the bottom on a phone, a centred box on a wide screen */
+.sv-sheet { box-sizing: border-box; width: 100%; max-width: 46rem; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--bg); color: var(--fg); overflow-y: auto; overscroll-behavior: contain; }
+@media (min-width: 46rem) { .sv-sheet { margin: auto; border-bottom: 1px solid var(--line); border-radius: var(--radius-lg); } }
+.sv-sheet::backdrop { background: rgb(0 0 0 / 0.55); }
+.sv-sheet-in { position: relative; padding: 1rem 1rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); }
+.sv-sheet-close { position: sticky; top: 0.5rem; z-index: 1; display: block; width: 2.4rem; height: 2.4rem; margin: -0.3rem -0.3rem -2.1rem auto; border: 1px solid var(--line); border-radius: 50%; background: var(--bg); color: var(--fg); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.sv-sheet-top { display: grid; gap: 0.9rem; }
+@media (min-width: 34rem) { .sv-sheet-top { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); align-items: start; } }
+.sv-sheet-pic { aspect-ratio: 1; max-width: 15rem; width: 100%; margin: 0 auto; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--code-bg); }
+.sv-sheet-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sv-sheet .sv-name { font-size: 1.15rem; }
+.sv-sheet .sv-body p { font-size: 0.9rem; }
+.sv-sheet .sv-links { gap: 0.3rem 1rem; margin-top: 0.4rem !important; }
+.sv-sheet .sv-links a { font-size: 0.9rem; }
+.sv-sheet-chips { margin-top: 0.7rem !important; }
+.sv-sheet .sv-shelf { margin-top: 1.3rem; }
+.sv-more { margin-top: 0.6rem; }
+.sv-more > summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; }
+.sv-more .sv-filters { margin-top: 0.4rem; }

@@ -2,9 +2,9 @@
 // address in step (?q=&award=&year=&cat=&brand=&tier=&veh=&view=&page=). The links of the statistics and charts (data-sv) filter in place.
 // The server-rendered first page stays on screen until the data is here (and stays if the fetch fails; every link then loads the page).
 import { createRoot } from "react-dom/client";
-import { SurveyBrowser, type CatalogItem, type SurveyState } from "./SurveyCatalog";
+import { Shelf, SV, SurveyBrowser, type CatalogItem, type SurveyState } from "./SurveyCatalog";
 import { isPlainClick } from "./cards";
-import { parseSurveyState, searchText, surveyHref, synonymLookup, yearsOf, CLASSIC_YEAR } from "./survey-core.mjs";
+import { luckyPick, parseSurveyState, searchText, surveyHref, synonymLookup, yearsOf, CLASSIC_YEAR } from "./survey-core.mjs";
 import type { SurveyData } from "./types";
 
 const host = document.getElementById("survey");
@@ -26,24 +26,47 @@ if (host) {
         years: yearsOf(items).map((y: number) => (y === 0 ? CLASSIC_YEAR : String(y))),
         cats: data.categories.map((c) => c.id),
         brands: new Set(items.map((it) => it.brandNorm)),
+        ids: new Set(items.map((it) => it.id)),
       };
       const root = createRoot(host);
       const read = (): SurveyState => parseSurveyState(location.search, known);
-      const draw = (state: SurveyState) => root.render(<SurveyBrowser path={path} awards={data.awards} categories={data.categories} items={items} lookup={lookup} state={state} go={go} />);
+      // the sheet of a toy is one history entry: going from toy to toy replaces it, and closing goes back when this page opened it
+      let sheetPushed = false;
+      const closeItem = () => {
+        if (sheetPushed) history.back();
+        else go({ ...read(), item: "" }, true);
+      };
+      const draw = (state: SurveyState) => root.render(<SurveyBrowser path={path} awards={data.awards} categories={data.categories} items={items} lookup={lookup} state={state} go={go} closeItem={closeItem} />);
       // typing replaces the address (one history entry per search, not per letter); every other change adds one
       const go = (state: SurveyState, replace = false) => {
         const before = read();
         const href = surveyHref(path, state);
-        if (replace) history.replaceState(null, "", href);
+        const nextToy = Boolean(before.item && state.item);
+        if (replace || nextToy) history.replaceState(null, "", href);
         else history.pushState(null, "", href);
+        if (state.item && !before.item) sheetPushed = true;
+        if (!state.item) sheetPushed = false;
         draw(state);
-        if (!replace && (state.page !== before.page || state.view !== before.view)) catalog?.scrollIntoView();
+        // a new page, another view, or a filter chosen inside a sheet: show the catalog from its top
+        if (!replace && !state.item && (state.page !== before.page || state.view !== before.view || before.item)) catalog?.scrollIntoView();
       };
-      window.addEventListener("popstate", () => draw(read()));
-      // a statistics or chart link: filter in place and bring the catalog into view
+      window.addEventListener("popstate", () => {
+        sheetPushed = false;
+        draw(read());
+      });
       document.addEventListener("click", (e) => {
-        const a = (e.target as Element | null)?.closest?.("a[data-sv]");
-        if (!(a instanceof HTMLAnchorElement || a instanceof SVGAElement) || !isPlainClick(e)) return;
+        if (!isPlainClick(e)) return;
+        const target = e.target as Element | null;
+        // a toy anywhere on the page (shelves, wall, list, another toy's sheet): open its sheet over what is on screen
+        const toy = target?.closest?.("a[data-item]");
+        if (toy instanceof HTMLAnchorElement && known.ids.has(toy.dataset.item ?? "")) {
+          e.preventDefault();
+          go({ ...read(), item: toy.dataset.item! });
+          return;
+        }
+        // a shelf, statistics or chart link: filter in place and bring the catalog into view
+        const a = target?.closest?.("a[data-sv]");
+        if (!(a instanceof HTMLAnchorElement || a instanceof SVGAElement)) return;
         const url = new URL(a instanceof HTMLAnchorElement ? a.href : a.href.baseVal, location.href);
         if (url.pathname !== path) return;
         e.preventDefault();
@@ -52,8 +75,16 @@ if (host) {
         draw(state);
         catalog?.scrollIntoView();
       });
-      draw(read());
-      if (location.search) catalog?.scrollIntoView();
+      const first = read();
+      draw(first);
+      if (surveyHref(path, { ...first, item: "" }) !== path) catalog?.scrollIntoView();
+      // the random shelf: the build shows a fixed pick, the browser a fresh one each time
+      const lucky = document.getElementById("sv-lucky");
+      if (lucky) {
+        const luckyRoot = createRoot(lucky);
+        const shuffle = () => luckyRoot.render(<Shelf title={lucky.dataset.title ?? SV.shuffle} items={luckyPick(items)} path={path} awards={awards} onShuffle={shuffle} />);
+        shuffle();
+      }
     })
     .catch(() => {
       /* keep the server-rendered page */

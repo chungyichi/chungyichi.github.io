@@ -1,10 +1,10 @@
 // The toy survey's catalog: search, filters, the two views (grouped by award and year, or a card wall) and the pager. The build renders it for the
 // empty state (the first page, readable without JavaScript); src/survey-client.tsx renders it again on the data file for the state in the address.
 // All rules (search with synonyms, filters, counts, paging, the address) are in src/survey-core.mjs; `go` is only given in the browser.
-import type { ChangeEvent, MouseEvent, ReactNode } from "react";
+import { useEffect, useRef, type ChangeEvent, type MouseEvent, type ReactNode } from "react";
 import type { SurveyAward, SurveyCategory, SurveyItem } from "./types";
 import { isPlainClick } from "./cards";
-import { TIERS, lookupLinks, VEHICLE_SUBS, CLASSIC_YEAR, emptyState, groupByAwardYear, plainLabel, surveyHref, surveyView, yearLabel, yearsOf, countBy } from "./survey-core.mjs";
+import { TIERS, lookupLinks, relatedTo, VEHICLE_SUBS, CLASSIC_YEAR, emptyState, groupByAwardYear, plainLabel, surveyHref, surveyView, yearLabel, yearsOf, countBy } from "./survey-core.mjs";
 import type { Lang } from "./i18n";
 
 export type SurveyState = ReturnType<typeof emptyState>;
@@ -28,8 +28,21 @@ export const SV = {
   clear: "清除篩選",
   synonyms: "也找了：",
   views: "顯示方式",
-  viewGroup: "依獎項與年份分組",
+  viewGroup: "清單",
   viewWall: "卡片牆",
+  quick: "快速篩選",
+  picOnly: "只看有圖",
+  winnersOnly: "只看得獎",
+  vehOnly: "只看車輛",
+  more: "更多篩選",
+  open: (name: string) => `看 ${name} 的詳細資料`,
+  close: "關閉",
+  sameBrand: (b: string) => `${b} 的其他玩具`,
+  peers: (cat: string, year: string) => `${year} 年其他的${cat}`,
+  seeAll: (n: number) => `看全部 ${n} 件 →`,
+  filterBy: "用這個篩選：",
+  win: "得獎",
+  shuffle: "換一批",
   none: "沒有符合的玩具。試試別的寫法，或清除篩選。",
   source: "官方來源",
   sourceOf: (award: string, year: string) => `${award} ${year} 的官方來源`,
@@ -84,7 +97,7 @@ function OwnMark({ it }: { it: SurveyItem }) {
   );
 }
 
-type Ctx = { path: string; awards: Map<string, SurveyAward>; cats: Map<string, SurveyCategory>; state: SurveyState; go?: (s: SurveyState) => void };
+type Ctx = { path: string; awards: Map<string, SurveyAward>; cats: Map<string, SurveyCategory>; state: SurveyState; go?: (s: SurveyState) => void; closeItem?: () => void };
 
 /** A link that, in the browser, changes the state instead of loading the page (not for new-tab clicks). */
 function stateLink(ctx: Ctx, next: SurveyState) {
@@ -150,16 +163,147 @@ function Facts({ it, ctx, showAward }: { it: SurveyItem; ctx: Ctx; showAward: bo
   );
 }
 
+/** The link that opens a toy's sheet. The browser side catches every a[data-item] (src/survey-client.tsx); without JavaScript it loads the page. */
+const itemLink = (path: string, state: SurveyState, it: SurveyItem) => ({ href: surveyHref(path, { ...state, item: it.id }), "data-item": it.id, "aria-label": SV.open(it.name) });
+
+/** A small picture card (shelves, the sheet's related toys): the picture, the name, the award and year. The whole card opens the sheet. */
+export function PicCard({ it, path, awards, state }: { it: SurveyItem; path: string; awards: Map<string, SurveyAward>; state?: SurveyState }) {
+  return (
+    <li className="sv-pcard">
+      <a {...itemLink(path, state ?? emptyState(), it)}>
+        <span className="sv-pcard-pic">
+          <Picture it={it} size="row" />
+          {it.tier === "winner" && <span className="sv-pcard-win">{SV.win}</span>}
+        </span>
+        <span className="sv-pcard-name">{it.name}</span>
+        <span className="sv-pcard-meta">
+          <span className={`sv-dot sv-a-${it.award}`} aria-hidden="true" />
+          {awards.get(it.award)?.name} {yearLabel(it.year)}
+        </span>
+      </a>
+    </li>
+  );
+}
+
+/** A row of picture cards that scrolls sideways, with a link to everything it stands for (or a button, for the random row). */
+export function Shelf({ title, items, path, awards, state, more, onShuffle }: { title: string; items: SurveyItem[]; path: string; awards: Map<string, SurveyAward>; state?: SurveyState; more?: { href: string; count: number }; onShuffle?: () => void }) {
+  if (items.length === 0) return null;
+  return (
+    <section className="sv-shelf">
+      <h3>
+        {title}
+        {more && (
+          <a className="sv-shelf-more" href={more.href} data-sv="">
+            {SV.seeAll(more.count)}
+          </a>
+        )}
+        {onShuffle && (
+          <button type="button" className="sv-shelf-more sv-shuffle" onClick={onShuffle}>
+            {SV.shuffle}
+          </button>
+        )}
+      </h3>
+      <ul className="sv-shelf-row">
+        {items.map((it) => (
+          <PicCard key={it.id} it={it} path={path} awards={awards} state={state} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** A toy's sheet (browser only): the picture large, every fact and link, chips that filter the catalog by it, and related toys to keep browsing. */
+function ItemSheet({ it, ctx, items }: { it: SurveyItem; ctx: Ctx; items: CatalogItem[] }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+  useEffect(() => {
+    ref.current?.scrollTo(0, 0);
+  }, [it.id]);
+  const close = () => (ctx.closeItem ? ctx.closeItem() : ctx.go?.({ ...ctx.state, item: "" }));
+  const award = ctx.awards.get(it.award);
+  const cat = ctx.cats.get(it.cat);
+  const rel = relatedTo(it, items) as { brand: SurveyItem[]; peers: SurveyItem[] };
+  const only = (f: Partial<SurveyState>) => stateLink(ctx, { ...emptyState(), view: ctx.state.view, ...f });
+  return (
+    <dialog
+      ref={ref}
+      className="sv-sheet"
+      aria-labelledby="sv-sheet-name"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <div className="sv-sheet-in">
+        <button type="button" className="sv-sheet-close" onClick={close} aria-label={SV.close}>
+          ×
+        </button>
+        <div className="sv-sheet-top">
+          <div className="sv-sheet-pic">
+            <Picture it={it} size="card" />
+          </div>
+          <div className="sv-body">
+            <h3 className="sv-name" id="sv-sheet-name">
+              {it.name} <OwnMark it={it} />
+            </h3>
+            <Facts it={it} ctx={ctx} showAward />
+            <p className="sv-chips sv-sheet-chips">
+              <span className="meta">{SV.filterBy}</span>
+              <a {...only({ brand: it.brandNorm })}>{it.brandNorm}</a>
+              {cat && <a {...only({ cat: it.cat })}>{cat.short}</a>}
+              <a {...only({ award: it.award, year: it.year === 0 ? CLASSIC_YEAR : String(it.year) })}>
+                {award?.name} {yearLabel(it.year)}
+              </a>
+            </p>
+          </div>
+        </div>
+        <Shelf title={SV.sameBrand(it.brandNorm)} items={rel.brand} path={ctx.path} awards={ctx.awards} state={ctx.state} />
+        <Shelf title={SV.peers(cat?.short ?? "", yearLabel(it.year))} items={rel.peers} path={ctx.path} awards={ctx.awards} state={ctx.state} />
+      </div>
+    </dialog>
+  );
+}
+
+/** A wall card: the picture and the name open the sheet; under them only what tells toys apart at a glance, and the three lookup links. */
 function Card({ it, ctx }: { it: SurveyItem; ctx: Ctx }) {
+  const look = lookupLinks(it);
+  const out = { target: "_blank", rel: "noopener noreferrer nofollow" };
   return (
     <li className="sv-card">
-      <div className="sv-pic">
-        <Picture it={it} size="card" />
-      </div>
+      <a className="sv-card-open" {...itemLink(ctx.path, ctx.state, it)}>
+        <span className="sv-pic">
+          <Picture it={it} size="card" />
+        </span>
+        <span className="sv-name">{it.name}</span>
+      </a>
       <OwnMark it={it} />
       <div className="sv-body">
-        <h3 className="sv-name">{it.name}</h3>
-        <Facts it={it} ctx={ctx} showAward />
+        <p className="sv-brand">{it.brand}</p>
+        <p className="sv-award">
+          <span className={`sv-dot sv-a-${it.award}`} aria-hidden="true" />
+          {ctx.awards.get(it.award)?.name} · {yearLabel(it.year)}
+        </p>
+        <p className="sv-honor">
+          <span className={`sv-tier sv-tier-${it.tier}`}>{honorText(it)}</span>
+        </p>
+        {it.note && <p className="sv-note">{it.note}</p>}
+        <p className="sv-links">
+          <a href={look.images} {...out}>
+            {SV.lookImages}
+          </a>
+          <a href={look.video} {...out}>
+            {SV.lookVideo}
+          </a>
+          <a href={look.shop} {...out} title={SV.lookShop(look.shopName)}>
+            Amazon
+          </a>
+        </p>
       </div>
     </li>
   );
@@ -168,12 +312,15 @@ function Card({ it, ctx }: { it: SurveyItem; ctx: Ctx }) {
 function Row({ it, ctx }: { it: SurveyItem; ctx: Ctx }) {
   return (
     <li className="sv-row">
-      <div className="sv-pic">
+      <a className="sv-pic" {...itemLink(ctx.path, ctx.state, it)}>
         <Picture it={it} size="row" />
-      </div>
+      </a>
       <div className="sv-body">
         <h4 className="sv-name">
-          {it.name} <OwnMark it={it} />
+          <a {...itemLink(ctx.path, ctx.state, it)} aria-label={undefined}>
+            {it.name}
+          </a>{" "}
+          <OwnMark it={it} />
         </h4>
         <Facts it={it} ctx={ctx} showAward={false} />
       </div>
@@ -205,14 +352,21 @@ function Filter({ name, label, value, options, counts, ctx, wide }: { name: keyo
  * The whole catalog for a state. `items` are in catalog order (scripts/survey.mjs); `lookup` is synonymLookup of the owner's synonym groups.
  * Without `go` (the build) the controls are shown disabled: they need JavaScript, and the page says so.
  */
-export function SurveyBrowser({ path, awards, categories, items, lookup, state, go }: { lang?: Lang; path: string; awards: SurveyAward[]; categories: SurveyCategory[]; items: CatalogItem[]; lookup: Map<string, Set<string>>; state: SurveyState; go?: (s: SurveyState, replace?: boolean) => void }) {
-  const ctx: Ctx = { path, awards: new Map(awards.map((a) => [a.id, a])), cats: new Map(categories.map((c) => [c.id, c])), state, go };
+export function SurveyBrowser({ path, awards, categories, items, lookup, state, go, closeItem }: { lang?: Lang; path: string; awards: SurveyAward[]; categories: SurveyCategory[]; items: CatalogItem[]; lookup: Map<string, Set<string>>; state: SurveyState; go?: (s: SurveyState, replace?: boolean) => void; closeItem?: () => void }) {
+  const ctx: Ctx = { path, awards: new Map(awards.map((a) => [a.id, a])), cats: new Map(categories.map((c) => [c.id, c])), state, go, closeItem };
+  const open = state.item ? items.find((it) => it.id === state.item) : undefined;
+  // a quick chip switches one filter on and off
+  const chip = (label: string, on: boolean, next: Partial<SurveyState>) => (
+    <a {...stateLink(ctx, { ...state, ...next, page: 1 })} aria-pressed={on} className={on ? "on" : undefined}>
+      {label}
+    </a>
+  );
   const v = surveyView(items, state, lookup);
   const counts = v.counts as Record<string, Record<string, number>>;
   const years: number[] = yearsOf(items);
   // The brand list: every brand with 3 items or more (most first), plus the chosen one.
   const brands = countBy(items, (it: SurveyItem) => it.brandNorm).filter((b: { id: string; count: number }) => b.count >= 3 || b.id === state.brand);
-  const filtered = state.q || state.award || state.year || state.cat || state.brand || state.tier || state.veh;
+  const filtered = state.q || state.award || state.year || state.cat || state.brand || state.tier || state.veh || state.pic;
   const body: ReactNode =
     v.items.length === 0 ? (
       <p className="sv-none">{SV.none}</p>
@@ -251,7 +405,14 @@ export function SurveyBrowser({ path, awards, categories, items, lookup, state, 
           <span>{SV.search}</span>
           <input type="search" name="q" value={state.q} placeholder={SV.searchPlaceholder} autoComplete="off" disabled={!go} onChange={(e) => go?.({ ...state, q: e.target.value, page: 1 }, true)} />
         </label>
-        <div className="sv-filters">
+        <p className="sv-chips" aria-label={SV.quick}>
+          {chip(`${SV.picOnly} (${counts.pic?.["1"] ?? 0})`, state.pic === "1", { pic: state.pic === "1" ? "" : "1" })}
+          {chip(`${SV.winnersOnly} (${counts.tier?.winner ?? 0})`, state.tier === "winner", { tier: state.tier === "winner" ? "" : "winner" })}
+          {chip(`${SV.vehOnly} (${counts.veh?.all ?? 0})`, state.veh !== "", { veh: state.veh ? "" : "all" })}
+        </p>
+        <details className="sv-more" open={Boolean(state.award || state.year || state.cat || state.brand || state.tier || state.veh) || undefined}>
+          <summary>{SV.more}</summary>
+          <div className="sv-filters">
           <Filter name="award" label={SV.award} value={state.award} ctx={ctx} counts={counts.award ?? {}} options={awards.map((a) => ({ id: a.id, label: a.name }))} />
           <Filter name="year" label={SV.year} value={state.year} ctx={ctx} counts={counts.year ?? {}} options={years.map((y) => ({ id: y === 0 ? CLASSIC_YEAR : String(y), label: yearLabel(y) }))} />
           <Filter name="cat" label={SV.cat} value={state.cat} ctx={ctx} counts={counts.cat ?? {}} options={categories.map((c) => ({ id: c.id, label: c.short }))} />
@@ -259,6 +420,7 @@ export function SurveyBrowser({ path, awards, categories, items, lookup, state, 
           <Filter name="veh" label={SV.veh} value={state.veh} ctx={ctx} counts={counts.veh ?? {}} options={[{ id: "all", label: SV.vehAll }, ...VEHICLE_SUBS.map((x: { id: string; label: string }) => ({ id: x.id, label: x.label }))]} />
           <Filter name="brand" label={SV.brand} value={state.brand} ctx={ctx} counts={counts.brand ?? {}} wide options={brands.map((b: { id: string }) => ({ id: b.id, label: b.id }))} />
         </div>
+        </details>
       </form>
       <div className="sv-status-row">
         <p className="sv-status" role="status">
@@ -271,7 +433,7 @@ export function SurveyBrowser({ path, awards, categories, items, lookup, state, 
           )}
         </p>
         <nav className="own-toggle sv-views" aria-label={SV.views}>
-          {(["group", "wall"] as const).map((view) => (
+          {(["wall", "group"] as const).map((view) => (
             <a key={view} {...stateLink(ctx, { ...state, view, page: 1 })} aria-current={state.view === view ? "page" : undefined}>
               {view === "group" ? SV.viewGroup : SV.viewWall}
             </a>
@@ -285,6 +447,7 @@ export function SurveyBrowser({ path, awards, categories, items, lookup, state, 
         </p>
       )}
       {body}
+      {open && go && <ItemSheet it={open} ctx={ctx} items={items} />}
       {v.pages > 1 && (
         <nav className="pager" aria-label={SV.pages}>
           {v.page > 1 ? <a rel="prev" {...stateLink(ctx, { ...state, page: v.page - 1 })}>{SV.prev}</a> : <span />}

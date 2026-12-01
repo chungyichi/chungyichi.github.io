@@ -9,6 +9,9 @@ import {
   compileVehicleRules,
   editDistance1,
   emptyState,
+  luckyPick,
+  relatedTo,
+  shelfPick,
   expandQuery,
   groupByAwardYear,
   matchesQuery,
@@ -113,14 +116,42 @@ test("search: synonyms in Chinese, English and Japanese; every word must match; 
 });
 
 test("address: only the chosen filters; unknown values are ignored; round trip", () => {
-  const known = { awards: ["toty", "japan"], years: ["2026", "classic"], cats: ["vehicle"], brands: new Set(["LEGO"]) };
-  const s = parseSurveyState("?q=lego&award=japan&year=classic&cat=nope&brand=LEGO&tier=winner&veh=train&view=wall&page=3", known);
-  assert.deepEqual(s, { q: "lego", award: "japan", year: "classic", cat: "", brand: "LEGO", tier: "winner", veh: "train", view: "wall", page: 3 });
+  const known = { awards: ["toty", "japan"], years: ["2026", "classic"], cats: ["vehicle"], brands: new Set(["LEGO"]), ids: new Set(["toy-1"]) };
+  const s = parseSurveyState("?q=lego&award=japan&year=classic&cat=nope&brand=LEGO&tier=winner&veh=train&pic=1&view=group&page=3&item=toy-1", known);
+  assert.deepEqual(s, { q: "lego", award: "japan", year: "classic", cat: "", brand: "LEGO", tier: "winner", veh: "train", pic: "1", view: "group", page: 3, item: "toy-1" });
   const href = surveyHref("/zh/toy-survey/", s);
-  assert.equal(href, "/zh/toy-survey/?q=lego&award=japan&year=classic&brand=LEGO&tier=winner&veh=train&view=wall&page=3");
+  assert.equal(href, "/zh/toy-survey/?q=lego&award=japan&year=classic&brand=LEGO&tier=winner&veh=train&pic=1&view=group&page=3&item=toy-1");
   assert.deepEqual(parseSurveyState(href.split("?")[1], known), s);
   assert.equal(surveyHref("/zh/toy-survey/", emptyState(), "#catalog"), "/zh/toy-survey/#catalog");
-  assert.equal(parseSurveyState("?view=x&page=-1&tier=gold", known).view, "group");
+  const odd = parseSurveyState("?view=x&page=-1&tier=gold&pic=yes&item=nope", known);
+  assert.deepEqual([odd.view, odd.pic, odd.item, odd.page], ["wall", "", "", 1], "the card wall is the default view; an unknown toy opens nothing");
+});
+
+test("browsing by picture: the wall puts pictures first, the picture filter, shelves take turns between awards, related toys", () => {
+  const pic = { src: "x.webp", w: 1, h: 1, source: "" };
+  const toy = (id, award, year, tier, more = {}) => ({ id, award, year, tier, cat: "game", brandNorm: "B", veh: [], ...more });
+  const items = catalogOrder([
+    toy("t1", "toty", 2026, "finalist"),
+    toy("t2", "toty", 2025, "winner", { pic }),
+    toy("t3", "toty", 2026, "finalist", { pic }),
+    toy("j1", "japan", 2024, "finalist", { pic, brandNorm: "C" }),
+    toy("j2", "japan", 2026, "winner", { pic, brandNorm: "C", cat: "stem" }),
+    toy("j3", "japan", 2026, "finalist", { brandNorm: "C" }),
+  ]);
+  const wall = surveyView(items, emptyState(), new Map());
+  assert.deepEqual(wall.items.map((it) => it.id), ["t3", "t2", "j2", "j1", "t1", "j3"], "pictures first, each half in catalog order");
+  assert.equal(wall.counts.pic["1"], 4);
+  assert.deepEqual(surveyView(items, { ...emptyState(), view: "group" }, new Map()).items.map((it) => it.id), ["t1", "t3", "t2", "j2", "j3", "j1"]);
+  const only = surveyView(items, { ...emptyState(), pic: "1", award: "japan" }, new Map());
+  assert.deepEqual(only.items.map((it) => it.id), ["j2", "j1"]);
+  assert.equal(only.counts.award.toty, 2, "counts of the other filters follow the picture filter");
+  assert.deepEqual(shelfPick(items).map((it) => it.id), ["t2", "j2", "t3", "j1"], "winner first, then newest, one award after the other");
+  assert.equal(shelfPick(items, 3).length, 3);
+  assert.deepEqual(luckyPick(items, 2, () => 0).map((it) => it.id).length, 2);
+  assert.ok(luckyPick(items, 10, () => 0.5).every((it) => it.pic));
+  const rel = relatedTo(items.find((it) => it.id === "t1"), items);
+  assert.deepEqual(rel.brand.map((it) => it.id), ["t3", "t2"], "same brand, pictures first, not itself");
+  assert.deepEqual(rel.peers.map((it) => it.id), ["j3"], "same category and year from other brands");
 });
 
 test("catalog: award order, newest year first, classics last; counts follow the other filters; paging; groups", () => {

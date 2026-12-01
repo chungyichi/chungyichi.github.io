@@ -3,7 +3,7 @@
 // without JavaScript. With it, src/survey-client.tsx catches those links and filters the catalog in place. Colours are tokens (--sv-* in tokens.css).
 import type { CSSProperties, ReactNode } from "react";
 import type { SurveyAward, SurveyItem, SurveyPage } from "./types";
-import { SV, SurveyBrowser, type CatalogItem } from "./SurveyCatalog";
+import { SV, Shelf, SurveyBrowser, type CatalogItem } from "./SurveyCatalog";
 import {
   AWARD_IDS,
   TIERS,
@@ -15,6 +15,8 @@ import {
   bubbleLayout,
   countBy,
   emptyState,
+  luckyPick,
+  shelfPick,
   perYear,
   sankeyLayout,
   surveyHref,
@@ -412,6 +414,18 @@ export function SurveyPageView({ page }: { page: SurveyPage }) {
   const winners = items.filter((it) => it.tier === "winner").length;
   const vehicles = items.filter((it) => it.veh.length > 0);
   const awardName = (id: string) => awards.find((a) => a.id === id)?.name ?? id;
+  const awardMap = new Map(awards.map((a) => [a.id, a]));
+  const pictured = items.filter((it) => it.pic).length;
+  const newest = Math.max(...years);
+  // The shelves: a row of pictures per way in. Each one links to the catalog filtered the same way (the wall shows pictures first).
+  const shelves: { id: string; title: string; of: SurveyItem[]; filter: Filter }[] = [
+    { id: "new", title: `最近兩屆的得獎玩具`, of: items.filter((it) => it.tier === "winner" && it.year >= newest - 1), filter: { tier: "winner" } },
+    { id: "veh", title: "車輛、火車與軌道", of: vehicles, filter: { veh: "all" } },
+    ...categories.filter((c) => c.id !== "vehicle").map((c) => ({ id: c.id, title: c.short, of: items.filter((it) => it.cat === c.id), filter: { cat: c.id } })),
+  ];
+  // the build's random row is the same every time (the browser draws a fresh one)
+  let seed = 20261201;
+  const fixedRand = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   return (
     <div className="survey" id="survey-top">
       <header className="sv-head">
@@ -421,6 +435,7 @@ export function SurveyPageView({ page }: { page: SurveyPage }) {
           共 {items.length} 件 · {awards.length} 個獎項 · {Math.min(...years)}–{Math.max(...years)} 年 · 得獎 {winners} 件
         </p>
         <nav className="sv-jump" aria-label="本頁內容">
+          <a href="#explore">逛逛</a>
           <a href="#catalog">{SV.catalog}</a>
           <a href="#stats">統計</a>
           <a href="#vehicles">車輛</a>
@@ -429,13 +444,26 @@ export function SurveyPageView({ page }: { page: SurveyPage }) {
         </nav>
       </header>
 
+      <section id="explore" className="sv-section" aria-labelledby="sv-h-explore">
+        <h2 id="sv-h-explore">逛逛</h2>
+        <p className="meta">
+          {items.length} 件裡有 {pictured} 件找到圖片，先從有圖的逛起。點一張圖看詳細資料和相關的玩具，往左滑看更多。
+        </p>
+        <div id="sv-lucky" data-title="隨便看看">
+          <Shelf title="隨便看看" items={luckyPick(items, 14, fixedRand)} path={path} awards={awardMap} />
+        </div>
+        {shelves.map((sh) => (
+          <Shelf key={sh.id} title={sh.title} items={shelfPick(sh.of)} path={path} awards={awardMap} more={{ href: hrefFor(path, sh.filter), count: sh.of.length }} />
+        ))}
+      </section>
+
       <section id="catalog" className="sv-section" aria-labelledby="sv-h-catalog">
         <h2 id="sv-h-catalog">{SV.catalog}</h2>
         <div id="survey" data-data={page.dataHref} data-path={path}>
           <SurveyBrowser path={path} awards={awards} categories={categories} items={items as CatalogItem[]} lookup={lookup} state={emptyState()} />
         </div>
         <noscript>
-          <p className="notice">搜尋、篩選和換頁需要 JavaScript；沒有的話這裡只有第一頁。下面的統計、圖表和來源都可以直接看。</p>
+          <p className="notice">搜尋、篩選、詳細資料和換頁需要 JavaScript；沒有的話這裡只有第一頁。下面的統計、圖表和來源都可以直接看。</p>
         </noscript>
       </section>
 
@@ -516,7 +544,7 @@ export function SurveyPageView({ page }: { page: SurveyPage }) {
         <h2 id="sv-h-sources">獎項與來源</h2>
         {page.note && <p>{page.note}</p>}
         <p className="meta">
-          資料來自整理好的清單（{page.source}），一件不少搬過來，沒有改寫。原本工具裡用關鍵字猜出來的「適合年齡」、「AI 介紹」、「搭配推薦」和「相似玩具」都不是事實，所以沒有放進來。{awardName("japan")} 2025 有一件後來被取消大賞資格，說明寫在那一件的卡片上。
+          資料來自整理好的清單（{page.source}），一件不少搬過來，沒有改寫。原本工具裡用關鍵字猜出來的「適合年齡」、「AI 介紹」、「搭配推薦」和「相似玩具」都不是事實，所以沒有放進來。{awardName("japan")} 2025 有一件後來被取消大賞資格，說明寫在那一件的詳細資料裡。
         </p>
         <Sources page={page} />
       </section>
