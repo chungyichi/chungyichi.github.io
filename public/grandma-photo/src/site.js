@@ -1,0 +1,1 @@
+const t=/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;export const publicBase=({protocol:o,hostname:s,origin:e,pathname:a})=>"https:"!==o||t.test(s)?"":e+a;export const GAMES_PAGE="/zh/my-games/";

@@ -149,7 +149,7 @@ function HomeIsland({ lang }: { lang: Lang }) {
   );
 }
 
-/** The home page's games: one card per published game (newest first). One game: the plain island card; several: a carousel (a "1 / N" counter) like the toys. Each card opens the "my games" page at that game. */
+/** The home page's games: one card per published game (newest first). One game: the plain island card; several: a carousel (a "1 / N" counter) like the toys. Each card starts its game (owner, 2026-12-15: 開始玩 on the home page goes straight in, not to the "my games" page first). */
 function HomeGames({ lang }: { lang: Lang }) {
   const mg = myGames(lang);
   type Card = { id: string; title: string; kicker: string; blurb: string; picture: string; cta: string; updated: string; href: string };
@@ -158,7 +158,7 @@ function HomeGames({ lang }: { lang: Lang }) {
   return (
     <section className="home-island home-games">
       <Gallery lang={lang} below label={mg.title} keys={games.map((g) => g.id)} idPrefix="game" slides={games.map((g) => (
-        <a className="home-island-link" href={`${mg.path}#${g.id}`}>
+        <a className="home-island-link" href={g.href}>
           <img src={g.picture} alt="" width={1200} height={675} decoding="async" />
           <span className="home-island-body">
             <span className="home-island-kicker">{g.kicker}</span>
