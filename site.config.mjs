@@ -98,6 +98,7 @@ export const site = {
       { name: "瑪格麗特．魏絲", aliases: ["Margaret Weis", "瑪格麗特·魏絲", "瑪格麗特‧魏絲"] },
       { name: "崔西．西克曼", aliases: ["Tracy Hickman", "崔西·西克曼", "崔西‧西克曼"] },
       { name: "星子", aliases: [] },
+      { name: "第年秒", aliases: [] },
       { name: "莫仁", aliases: ["Moren"] },
       { name: "신노아", aliases: ["Shin Noah", "申諾亞"] },
       { name: "烽火戲諸侯", aliases: ["烽火戏诸侯"] },
