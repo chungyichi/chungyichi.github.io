@@ -27,7 +27,7 @@ export const site = {
         platform: { zh: "瀏覽器（手機可玩，電腦也可以）" }, status: { zh: "已公開 · v0.1.0" }, updated: "2026-11-12", news: { zh: "獵命師之全麥吐司大起司 第一版上線" }, cta: { zh: "開始玩" }, href: "/toast-brawl/" },
       { id: "grandma-photo", title: { zh: "阿嬤都比你會拍" }, kicker: { zh: "3D 構圖練習小遊戲" }, picture: "/media/games/grandma-photo/card.webp",
         blurb: { zh: "在小場景裡走動找位置、選焦段、按快門，練拍照構圖。拍完阿嬤會打分數，拍不好她會唸你。手機瀏覽器就能玩。" },
-        platform: { zh: "瀏覽器（手機可玩，電腦也可以）" }, status: { zh: "已公開 · v0.1.0" }, updated: "2026-12-15", news: { zh: "阿嬤都比你會拍 上線" }, cta: { zh: "開始玩" }, href: "/grandma-photo/" },
+        platform: { zh: "瀏覽器（手機可玩，電腦也可以）" }, status: { zh: "已公開 · v0.2.0" }, updated: "2026-12-15", news: { zh: "阿嬤都比你會拍 上線" }, cta: { zh: "開始玩" }, href: "/grandma-photo/" },
       // HELD BACK (2026-11-12): the street-sketch card is not published yet. Its cover is a local-only preview that shows a real school's sign, and it is not in the media
       // release, so the deploy check failed on it. Put the entry back when the cover is cleared and pushed with scripts/media.sh.
       // // LOCAL PREVIEW ASSET: the cover was copied by hand from ~/sites/daniao-legend/sdf3d/assets/cover_wide.webp into content/games/media/street-sketch/ (git-ignored, not in the

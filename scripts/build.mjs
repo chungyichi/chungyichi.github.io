@@ -8,7 +8,7 @@ import { buildModel, selectPublished, todayIn, sitemap, ContentError } from "./c
 import { loadPosts, loadPages } from "./load.mjs";
 import { buildRoutes } from "./routes.mjs";
 import { publishedFileExists } from "./files.mjs";
-import { document_ } from "./template.mjs";
+import { document_, withAnalytics } from "./template.mjs";
 import { SURVEY_MEDIA } from "./survey.mjs";
 
 // URLs are percent-encoded (a Chinese tag is /zh/tags/%E6%97%A5%E6%9C%AC/); the server decodes the request before it looks at the disk, so the folder is named with the real characters.
@@ -47,6 +47,11 @@ export async function main() {
   }
   // The toy survey's pictures (optional; see scripts/survey.mjs): content/survey/media/** -> /media/survey/**
   if (existsSync(join("content", SURVEY_MEDIA, "media"))) cpSync(join("content", SURVEY_MEDIA, "media"), join("dist", "media", SURVEY_MEDIA), { recursive: true });
+  // My own games are copied from public/ as they are; count their visits like any other page.
+  for (const game of site.myGames?.games || []) {
+    const page = game.href && out(game.href);
+    if (page && existsSync(page)) writeFileSync(page, withAnalytics(readFileSync(page, "utf8"), site.analytics?.gaId));
+  }
   write("dist/sitemap.xml", sitemap(site.baseUrl, routes.filter((r) => r.kind !== "notfound" && r.kind !== "entry" && r.kind !== "search" && r.kind !== "tags").map((r) => ({ path: r.path, alternates: (r.alternates || []).filter((a) => a.translated !== false) }))));
   write("dist/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${site.baseUrl}/sitemap.xml\n`);
   write("dist/.nojekyll", "");

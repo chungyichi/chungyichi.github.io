@@ -1,0 +1,1 @@
+export const track=(t,a={})=>globalThis.gtag?.("event",t,a);export const taskDetails=t=>({task:t.id,family:t.family??t.kind??"photo"});

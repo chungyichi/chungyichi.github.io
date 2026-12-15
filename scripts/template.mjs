@@ -9,13 +9,22 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const THEME_INIT = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 // Google Analytics 4, only when site.analytics.gaId is set. Skipped for readers who send Do Not Track, and never in the dev server.
-// Google signals and ad personalisation are off; the page view is the only thing counted.
+// Google signals and ad personalisation are off. Pages count only the page view; a game may add its own play events through gtag.
 const GA_ID = /^G-[A-Z0-9]{6,12}$/;
 export function analyticsTags(id) {
   if (!id) return "";
   if (!GA_ID.test(id)) throw new Error(`site.analytics.gaId must look like G-XXXXXXXXXX, got ${JSON.stringify(id)}`);
   const init = `if(navigator.doNotTrack!=="1"){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=${id}";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","${id}",{allow_google_signals:false,allow_ad_personalization_signals:false})}`;
   return `<script>${init}</script>`;
+}
+
+// A game under public/ is its own page and never passes through document_, so the build adds the same tag to it.
+export function withAnalytics(html, id) {
+  const tag = analyticsTags(id);
+  if (!tag || html.includes("googletagmanager.com")) return html;
+  const at = html.search(/<title[\s>]/i);
+  if (at < 0) throw new Error("no <title> in the page, so there is no place for the analytics tag");
+  return html.slice(0, at) + tag + html.slice(at);
 }
 
 export function document_({ route, rendered, assets, analytics = true }) {
