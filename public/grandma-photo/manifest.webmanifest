@@ -1,0 +1,11 @@
+{
+  "name": "阿嬤都比你會拍",
+  "short_name": "阿嬤會拍",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "zh-Hant"
+}

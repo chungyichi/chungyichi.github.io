@@ -1,0 +1,1 @@
+export const BOOKSTORE={her:[-3.45,0,-1.6],herFacing:Math.PI/2,browser:[-3.95,0,-10.6],browserFacing:Math.PI/2,sideTable:[-2.55,0,-2.5],sideTableTop:.55,rack:[1.6,0,-3.7],displayTable:[-1.25,0,-4.7],counter:[3.95,0,-2.7],aisle:{x:0,from:-6.5,to:-15.2},window:{minX:-4.3,maxX:-1.3,bottom:.55,top:2.6},door:{minX:1,maxX:2.2,top:2.4}};

@@ -1,0 +1,1 @@
+export function createCountdown(e,t){let n=1e3*e,a=t,r=!1;const o=e=>Math.max(0,r?n:n-(e-a));return{seconds:e,remaining:e=>o(e)/1e3,elapsed:t=>e-o(t)/1e3,expired:e=>o(e)<=0,paused:()=>r,pause(e){r||(n=o(e),r=!0)},resume(e){r&&(a=e,r=!1)}}}export function clockText(e){const t=Math.ceil(Math.max(0,e));return`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}

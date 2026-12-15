@@ -1,0 +1,1 @@
+import{ruleResult as t}from"./result.js";export function orientation(o,n,r={}){const e=r.want??"portrait",i=o.pose.orientation===e?1:0;return t("orientation",i,"wrong",{want:e,have:o.pose.orientation,what:r.subject??null})}

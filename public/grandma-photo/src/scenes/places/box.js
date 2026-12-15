@@ -1,0 +1,1 @@
+export function placedBox(n,a,m=[0,0,0],t=0){const o=Math.cos(t),i=Math.sin(t),x={min:[1/0,n[1]+m[1],1/0],max:[-1/0,a[1]+m[1],-1/0]};for(const t of[n[0],a[0]])for(const c of[n[2],a[2]]){const n=m[0]+t*o+c*i,a=m[2]-t*i+c*o;x.min[0]=Math.min(x.min[0],n),x.max[0]=Math.max(x.max[0],n),x.min[2]=Math.min(x.min[2],a),x.max[2]=Math.max(x.max[2],a)}return x}

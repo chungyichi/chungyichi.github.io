@@ -1,0 +1,1 @@
+import{SKY_TURN_PER_SECOND as r,shutterOf as t}from"../../camera/shutter.js";import{ramp as s}from"../frame.js";import{ruleResult as o}from"./result.js";const e=Math.PI/180;export function starTrails(a,n,i={}){if(!n.sky)return o("starTrails",0,"none");const m=t(a.pose,i.ev)*r/e,u=s(m,i.turn??7,i.short??1);return o("starTrails",u,"short",{degrees:Math.round(10*m)/10})}

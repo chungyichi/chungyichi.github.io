@@ -1,0 +1,1 @@
+import{TASKS as o}from"./bank.js";import{HAND_TASKS as m}from"./hand-made.js";import{registerHandMade as r,registerTasks as s}from"./index.js";s(o),r(m);export const TASKS=[...o,...m];

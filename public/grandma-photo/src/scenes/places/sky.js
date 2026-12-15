@@ -1,0 +1,1 @@
+export function skyDirection(t,n){return[Math.sin(t)*Math.cos(n),Math.sin(n),-Math.cos(t)*Math.cos(n)]}

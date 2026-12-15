@@ -1,0 +1,1 @@
+import{hasBuilder as n,kindOf as o,registerBuilders as t}from"./cache.js";export async function loadScene(r){const e=o(r);if(n(r))return;if(!/^[a-z]+$/.test(e))throw new Error(`unknown scene ${r}`);const{build:c}=await import(`./${e}.js`);t({[e]:c})}

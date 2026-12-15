@@ -1,0 +1,1 @@
+export const VIEWPOINT={her:[0,0,-2.7],herFacing:.15,gate:[-3.3,0,9],pavilion:[-16,0,-285],peak:[26,0,-335]};

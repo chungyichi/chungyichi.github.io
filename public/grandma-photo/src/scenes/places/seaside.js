@@ -1,0 +1,1 @@
+import{createPasserMotion as e}from"./movers.js";export const SEASIDE={her:[0,.15,-52],sun:[-70,54,-330],seaLevel:-.5};export const SEASIDE_RUNNER=e({id:"runner",path:[[3,5],[29,5]],speed:4.5,pause:2,height:1.76,palette:{skin:"#c99a76",hair:"#1c1c1c",top:"#e4572e",bottom:"#2d3540",shoes:"#f2f2f2",dress:!1},gait:"run"});

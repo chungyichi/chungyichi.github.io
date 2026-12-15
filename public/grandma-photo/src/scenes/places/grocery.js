@@ -1,0 +1,1 @@
+export const GROCERY={her:[1.05,0,.25],herFacing:.35,shopkeeper:[-.42,0,-1.75],pole:[3.55,0,-.72],lamp:[-4.6,0,2],bicycle:[-4.46,0,1.74],bicycleTurn:-.5,scooter:[5.4,0,.55],bin:[4.1,0,-.55],front:-1,halfWidth:3.2,door:.85,sill:.9,lintel:2.3,kerb:2.2,roadSouth:9.8};

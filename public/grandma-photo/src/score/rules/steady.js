@@ -1,0 +1,1 @@
+import{shakeOf as t}from"../../camera/shutter.js";import{ramp as r}from"../frame.js";import{ruleResult as o}from"./result.js";export function steady(e){const s=t(e.pose);return o("steady",r(Math.log2(Math.max(1,s)),0,2),"shake")}

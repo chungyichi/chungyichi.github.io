@@ -1,0 +1,1 @@
+export const FOREST={her:[1.1,0,-10],herFacing:-.7,bigCedar:[20.5,0,-17],stackSpot:[-10.2,-5.9],brow:-20,valley:-64,valleyDepth:20,oldCedar:[1.6,-20,-77],signpost:[-2.45,0,-17.5],frameLeft:[-4.6,-1.3],frameRight:[-3.1,-.4],halfRoad:1.7,sun:[-.62,.72,-.42]};

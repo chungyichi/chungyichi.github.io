@@ -1,0 +1,1 @@
+export const NAME_OVERRIDES={};export function setNames(E={}){for(const E of Object.keys(NAME_OVERRIDES))delete NAME_OVERRIDES[E];Object.assign(NAME_OVERRIDES,E)}

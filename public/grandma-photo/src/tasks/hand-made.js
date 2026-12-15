@@ -1,0 +1,1 @@
+import{DRONE_TASKS as o}from"./drone.js";import{FOCUS_TASKS as r}from"./focus.js";import{LONG_TASKS as m}from"./long.js";import{MOTION_TASKS as s}from"./motion.js";import{SELFIE_TASKS as t}from"./selfie.js";export const HAND_TASKS=[...r,...m,...s,...t,...o];

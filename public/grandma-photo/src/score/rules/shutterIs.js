@@ -1,0 +1,1 @@
+import{shutterOf as t}from"../../camera/shutter.js";import{ramp as m}from"../frame.js";import{ruleResult as o}from"./result.js";export function shutterIs(r,s,a={}){const e=t(r.pose,a.ev,a.motion),i=a.max>0?Math.log2(e/a.max):0,n=a.min>0?Math.log2(a.min/e):0,f=m(Math.max(i,n),0,.8);return o("shutterIs",f,i>n?"slow":"fast",{min:a.min??0,max:a.max??0})}

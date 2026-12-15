@@ -1,0 +1,1 @@
+import{neededIso as r,stopsOff as s}from"../../camera/shutter.js";import{ramp as t}from"../frame.js";import{ruleResult as e}from"./result.js";export function brightness(o,i,m={}){const a=m.ev??15,n=s(o.pose,a),p=t(Math.abs(n),.7,2.2);return e("brightness",p,n<0?"dark":"bright",{iso:r(o.pose,a).suggested})}

@@ -1,0 +1,1 @@
+export const CAMP={her:[4.4,0,-4.7],herFacing:Math.atan2(3-4.4,4.7-3),fire:[3,0,-3],domeTent:[-3,0,-8],ridgeTent:[-8.2,0,1.2],table:[8,0,-3.2],car:[10.5,0,8],rise:[-11,0,-12],tree:[-11,1.1,-12],pond:[-11,-.04,-5.3],pondRadii:[2.5,3.6],lightPoles:[[-5.5,0,6],[5,0,6]],edge:-14};

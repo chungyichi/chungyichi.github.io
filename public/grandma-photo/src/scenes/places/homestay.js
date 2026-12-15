@@ -1,0 +1,1 @@
+export const BACK=-11;export const WALL=.12;export const LINING=.04;export const EAVES=2.7;export const HOMESTAY={her:[.3,0,-14.3],castAt:[.3,0,-14.4],swing:[3,0,-13.25],swingSeat:[3.25,0,-13.2],table:[-3.1,0,-13],door:{from:-.5,to:.5,top:2.15},window:{from:-2.2,to:1.8,bottom:0,top:2.7,z:.04-10.88},deckDoor:{from:2.5,to:3.4,top:2.2},gate:[0,0,6.5],bed:[2.8,0,-8]};
